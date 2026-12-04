@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a working plan for a small bar owner, calm and grown-up
-   IDEA a film storyboard sheet pinned behind the counter, frames drawn in the bar's low light
+/* VOICE everyday: a working plan for a small dining room owner, calm and grown-up
+   IDEA a film storyboard sheet pinned behind the counter, frames drawn in the room's low light
    PICTURE nine-by-sixteen frames, each cut sketched as the phone screen will show it, with the Reels safe zone
    COLOUR white sheet, oak brown band, whisky amber for what matters
    TYPE Zen Old Mincho for the shop's voice in captions, Zen Kaku Gothic New for the plan
@@ -128,7 +128,7 @@ DMまたはプロフィールのリンクから
 遠くからお越しの方は、飲みたい銘柄をDMでお知らせいただけると、ご用意を確認しておきます。
 保存して、大阪にお越しの際の「行きたいお店リスト」にどうぞ。
 
-#空堀商店街 #谷町六丁目 #谷六 #大阪ウイスキー #ウイスキーバー #大阪バー #ウイスキー好きと繋がりたい #ジャパニーズウイスキー #山崎 #白州 #大人の隠れ家 #大阪グルメ #谷六ランチ #空堀ランチ</pre>
+#空堀商店街 #谷町六丁目 #谷六 #大阪ウイスキー #大阪ディナー #創作料理 #ウイスキー好きと繋がりたい #ジャパニーズウイスキー #山崎 #白州 #大人の隠れ家 #大阪グルメ #谷六ランチ #空堀ランチ</pre>
    <button type="button" id="copy">キャプションをコピー</button> <span id="msg" class="small" role="status"></span>
   </div>
   <div class="stack3">
@@ -162,9 +162,9 @@ DMまたはプロフィールのリンクから
 {
 const cuts=[
  {t:2,name:"音で引き込む",shot:"グラスにウイスキーを注ぐ真横のアップ。氷がカランと鳴る",cam:"三脚で固定。最初の1秒から音が鳴るように編集",tel:"この一本のために、\n空堀へ。",snd:"氷の音 → 注ぐ音。BGMはまだ鳴らさない",d:"pour"},
- {t:3,name:"ボトル棚",shot:"バックバーのボトルを横にゆっくりなめる",cam:"スマホを両手で持ち、左から右へ3秒かけてスライド",tel:"珍しいウイスキー\n20種類以上",snd:"BGMスタート（静かなジャズ）",d:"shelf"},
+ {t:3,name:"珍しいボトルを並べて",shot:"珍しいボトルを4〜5本、カウンターに一列に並べる。ラベルを正面に向ける",cam:"ボトルと同じ高さにスマホを構え、左から右へ3秒かけてスライド",tel:"珍しいウイスキー\n20種類以上",snd:"BGMスタート（静かなジャズ）",d:"row"},
  {t:5,name:"主役の一本",key:1,shot:"珍しいボトルのラベルに寄る。店主の手がボトルを持ち上げる",cam:"ラベルにピントを合わせ、ゆっくり寄る。ラベルが読める長さで止める",tel:"（銘柄名）\nなかなか出会えない一本",snd:"BGMのみ",d:"label"},
- {t:3,name:"注いで、香る",shot:"テイスティンググラスに注ぎ、グラスを手に取って香りを確かめる手元",cam:"手元だけ。顔は映さない",tel:"ここでしか\n飲めないかもしれない",snd:"注ぐ音を少しだけ重ねる",d:"nose"},
+ {t:3,name:"ロックで、ゆっくり",shot:"ロックグラスを手に取り、氷を軽く回す手元。グラスの中で琥珀色がゆれる",cam:"手元だけ。顔は映さない。グラスの横から、氷が見える高さで",tel:"ここでしか\n飲めないかもしれない",snd:"氷がグラスに当たる音を少しだけ重ねる",d:"rock"},
  {t:3,name:"カウンターと一皿",shot:"カウンターに鶏レバーのパテとウイスキーグラスを並べる。奥に5席のカウンター",cam:"斜め上45°から。手前の皿にピント、奥の席はぼかす",tel:"カウンター5席\nおひとりでも",snd:"BGMのみ",d:"pate"},
  {t:4,name:"空堀から店名へ",shot:"夕方の空堀商店街を2秒 → 店名のカードかロゴを2秒",cam:"商店街は歩きながら（手ぶれ補正オン）。店名カードは固定して、最後の1秒は動かさない。店名はカードで見せるのでテロップには入れない",tel:"谷町六丁目駅 徒歩5分\n昼はランチもやっています",snd:"商店街のざわめき → BGMをフェードアウト",d:"end"}
 ];
@@ -173,9 +173,9 @@ const glass=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3
 const bottle=(x,y,w,h,c)=>`<rect x="${x+w*.35}" y="${y}" width="${w*.3}" height="${h*.22}" fill="${c}"/><rect x="${x}" y="${y+h*.2}" width="${w}" height="${h*.8}" rx="${w*.18}" fill="${c}"/><rect x="${x+w*.12}" y="${y+h*.45}" width="${w*.76}" height="${h*.3}" fill="#efe2c8"/><rect x="${x+w*.1}" y="${y+h*.25}" width="${w*.12}" height="${h*.65}" fill="#ffffff22"/>`;
 const draw={
  pour:`<rect width="90" height="160" fill="#1d140e"/><rect x="0" y="118" width="90" height="42" fill="url(#wd)"/><g transform="rotate(-50 62 40)">${bottle(52,14,18,52,"#6a3a14")}</g><path class="pour" d="M42 56 Q40 80 41 98" stroke="#e89a3a" stroke-width="2.4" fill="none"/>${glass(26,92,32,30)}<ellipse cx="42" cy="123" rx="20" ry="3" fill="#00000066"/>`,
- shelf:`<rect width="90" height="160" fill="#20160f"/>`+[34,72,110].map(y=>`<rect x="0" y="${y+30}" width="90" height="4" fill="#7a4b2b"/>`+[0,1,2,3,4].map(i=>bottle(4+i*17,y+(i%2?4:0),12,26-(i%2?4:0),["#5a2e10","#2f4a2c","#7a4a1c","#3b2a4a","#8a5a20"][(i+y)%5])).join('')).join('')+`<path d="M18 152 H70 M64 147 L70 152 L64 157" stroke="#f0a646" stroke-width="2" fill="none"/>`,
+ row:`<rect width="90" height="160" fill="#20160f"/><circle cx="45" cy="42" r="34" fill="#f0a6461f"/><rect x="0" y="112" width="90" height="48" fill="url(#wd)"/>`+[0,1,2,3].map(i=>bottle(5+i*21,60+(i%2?8:0),16,54-(i%2?8:0),["#5a2e10","#2f4a2c","#7a4a1c","#3b2a4a"][i])).join('')+`<path d="M18 146 H70 M64 141 L70 146 L64 151" stroke="#f0a646" stroke-width="2" fill="none"/>`,
  label:`<rect width="90" height="160" fill="#18110c"/><circle cx="45" cy="70" r="46" fill="#3a2414" opacity=".6"/>${bottle(22,18,46,118,"#4a2a12")}<rect x="30" y="76" width="30" height="4" fill="#8a5a2a"/><rect x="33" y="84" width="24" height="3" fill="#b8661a"/><rect x="33" y="90" width="24" height="2" fill="#8a5a2a"/><path d="M68 120 q10 -2 14 8 v20 h-16 z" fill="#c98b62"/>`,
- nose:`<rect width="90" height="160" fill="#1d140e"/><rect x="0" y="122" width="90" height="38" fill="url(#wd)"/><path d="M34 70 q-6 22 11 30 q17 -8 11 -30 z" fill="#ffffff22" stroke="#ffffffaa"/><path d="M36 86 q9 14 18 0 q0 10 -9 14 q-9 -4 -9 -14z" fill="url(#am)"/><rect x="44" y="100" width="2" height="18" fill="#ffffffaa"/><ellipse cx="45" cy="119" rx="10" ry="2.5" fill="#ffffffaa"/><path d="M40 62 q-4 -8 2 -14 M48 60 q4 -8 -2 -16" stroke="#f0a64688" fill="none"/><path d="M54 106 q16 -4 22 12 l-6 16 h-14 z" fill="#c98b62"/>`,
+ rock:`<rect width="90" height="160" fill="#1d140e"/><rect x="0" y="124" width="90" height="36" fill="url(#wd)"/><path d="M20 84 a25 7 0 0 0 50 0" stroke="#f0a646aa" stroke-dasharray="3 2" fill="none"/><path d="M66 80 l4 4 l-5 2" stroke="#f0a646" fill="none"/>${glass(28,64,34,32)}<path d="M56 92 q16 -2 22 14 l-4 22 h-16 z" fill="#c98b62"/><ellipse cx="45" cy="125" rx="18" ry="2.5" fill="#00000066"/>`,
  pate:`<rect width="90" height="160" fill="#1d140e"/><rect x="0" y="96" width="90" height="64" fill="url(#wd)"/><ellipse cx="38" cy="120" rx="30" ry="12" fill="#efe9df"/><ellipse cx="30" cy="116" rx="11" ry="5" fill="#d8a86a"/><ellipse cx="30" cy="115" rx="8" ry="3" fill="#8a5a42"/><ellipse cx="48" cy="121" rx="11" ry="5" fill="#d8a86a"/><ellipse cx="48" cy="120" rx="8" ry="3" fill="#8a5a42"/><circle cx="38" cy="126" r="2" fill="#5f8a3a"/>${glass(62,86,20,24)}`,
  counter:`<rect width="90" height="160" fill="#20160f"/><rect x="0" y="20" width="90" height="56" fill="#2b1d13"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${6+i*14}" y="36" width="6" height="18" rx="2" fill="#6a3a14"/>`).join('')+[0,1,2].map(i=>`<circle cx="${20+i*25}" cy="12" r="5" fill="#f0a64655"/><circle cx="${20+i*25}" cy="12" r="2.5" fill="#ffd28a"/>`).join('')+`<path d="M0 92 L90 82 L90 98 L0 110 z" fill="#7a4b2b"/><path d="M0 110 L90 98 L90 160 L0 160z" fill="#3a2214"/>`+[0,1,2,3,4].map(i=>`<ellipse cx="${10+i*17}" cy="${124-i*2.4}" rx="6" ry="2.5" fill="#5a3822"/><rect x="${9+i*17}" y="${124-i*2.4}" width="2" height="24" fill="#2a1a10"/>`).join(''),
  arcade:`<rect width="90" height="160" fill="#2a1d2e"/><path d="M0 0 L45 70 L90 0z" fill="#3d2b3a"/>`+[0,1,2,3].map(i=>`<path d="M${-10+i*6} ${12+i*14} Q45 ${44+i*7} ${100-i*6} ${12+i*14}" stroke="#7d6274" fill="none"/>`).join('')+`<path d="M0 60 L38 76 L38 116 L0 160z" fill="#4a3426"/><path d="M90 60 L52 76 L52 116 L90 160z" fill="#4a3426"/>`+[0,1,2].map(i=>`<rect x="${4+i*10}" y="${76+i*4}" width="6" height="12" fill="#ffcf7a" opacity=".8"/><rect x="${80-i*10}" y="${76+i*4}" width="6" height="12" fill="#ffcf7a" opacity=".8"/>`).join('')+`<path d="M38 116 L52 116 L90 160 L0 160z" fill="#5c4636"/><rect x="40" y="92" width="10" height="18" fill="#f0a646"/>`,
