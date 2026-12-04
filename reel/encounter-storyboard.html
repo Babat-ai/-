@@ -68,9 +68,9 @@ ul.chk li::before{content:"";position:absolute;left:2px;top:13px;width:16px;heig
 <header class="band top">
  <div class="wrap">
   <h1>この一本のために、空堀へ。<br>ENCOUNTER リール絵コンテ</h1>
-  <p class="lead">お店のアカウントから投稿する30秒の縦型リールです。主役は料理ではなく<b>珍しいウイスキー</b>。40〜60代の方に「遠くても、この一本を飲みに行きたい」と思ってもらうことを狙います。</p>
+  <p class="lead">お店のアカウントから投稿する20秒の縦型リールです。主役は料理ではなく<b>珍しいウイスキー</b>。40〜60代の方に「遠くても、この一本を飲みに行きたい」と思ってもらうことを狙います。</p>
   <dl class="facts">
-   <div><dt>尺・形式</dt><dd>30秒／9:16 縦型</dd></div>
+   <div><dt>尺・形式</dt><dd>20秒／9:16 縦型</dd></div>
    <div><dt>ターゲット</dt><dd>40〜60代のウイスキー好き</dd></div>
    <div><dt>ゴール</dt><dd>保存 → 遠方から来店</dd></div>
    <div><dt>トーン</dt><dd>静か・上質・音で魅せる</dd></div>
@@ -84,7 +84,7 @@ ul.chk li::before{content:"";position:absolute;left:2px;top:13px;width:16px;heig
  <div class="wrap">
   <h2>40〜60代に届く、3つの設計</h2>
   <div class="why">
-   <div><b>1カット3〜5秒、ゆっくり</b>若い世代向けの細かいカット割りは疲れさせます。ボトルのラベルが読める長さで見せます。</div>
+   <div><b>20秒・6カット、主役に一番長く</b>短くても慌ただしくしないよう、カットを絞りました。主役のボトルには5秒使い、ラベルが読める長さで見せます。</div>
    <div><b>テロップは大きく、2行まで</b>老眼でも読める太さと大きさに。画面の下と右はリールのボタンで隠れるので、中央より上に置きます。</div>
    <div><b>最初の1秒は「氷の音」</b>派手な演出より、グラスに注ぐ音と氷の音で「落ち着いた大人の店」と一瞬で伝えます。</div>
   </div>
@@ -93,7 +93,7 @@ ul.chk li::before{content:"";position:absolute;left:2px;top:13px;width:16px;heig
 
 <section class="band" style="padding-top:0">
  <div class="wrap">
-  <h2>絵コンテ（全8カット）</h2>
+  <h2>絵コンテ（全6カット・20秒）</h2>
   <p class="sub">点線の枠はテロップを置いてよい範囲（セーフゾーン）です。枠の外はリールの画面表示で隠れます。</p>
   <div class="cuts" id="cuts"></div>
  </div>
@@ -155,14 +155,12 @@ DMまたはプロフィールのリンクから
 <script>
 {
 const cuts=[
- {t:3,name:"音で引き込む",shot:"グラスにウイスキーを注ぐ真横のアップ。氷がカランと鳴る",cam:"三脚で固定。スローモーション（120fps）でもOK",tel:"この一本のために、\n空堀へ。",snd:"氷の音 → 注ぐ音。BGMはまだ鳴らさない",d:"pour"},
- {t:4,name:"ボトル棚",shot:"バックバーのボトルを横にゆっくりなめる",cam:"スマホを両手で持ち、左から右へ4秒かけてスライド",tel:"珍しいウイスキー\n20種類以上",snd:"BGMスタート（静かなジャズ）",d:"shelf"},
+ {t:2,name:"音で引き込む",shot:"グラスにウイスキーを注ぐ真横のアップ。氷がカランと鳴る",cam:"三脚で固定。最初の1秒から音が鳴るように編集",tel:"この一本のために、\n空堀へ。",snd:"氷の音 → 注ぐ音。BGMはまだ鳴らさない",d:"pour"},
+ {t:3,name:"ボトル棚",shot:"バックバーのボトルを横にゆっくりなめる",cam:"スマホを両手で持ち、左から右へ3秒かけてスライド",tel:"珍しいウイスキー\n20種類以上",snd:"BGMスタート（静かなジャズ）",d:"shelf"},
  {t:5,name:"主役の一本",key:1,shot:"珍しいボトルのラベルに寄る。店主の手がボトルを持ち上げる",cam:"ラベルにピントを合わせ、ゆっくり寄る。ラベルが読める長さで止める",tel:"（銘柄名）\nなかなか出会えない一本",snd:"BGMのみ",d:"label"},
- {t:4,name:"注いで、香る",shot:"テイスティンググラスに注ぎ、グラスを手に取って香りを確かめる手元",cam:"手元だけ。顔は映さない",tel:"ここでしか\n飲めないかもしれない",snd:"注ぐ音を少しだけ重ねる",d:"nose"},
- {t:4,name:"合わせる一皿",shot:"鶏レバーのパテとウイスキーグラスを並べて",cam:"斜め上45°から。少しずつ回り込む",tel:"ウイスキーに合う\n名物 鶏レバーのパテ",snd:"BGMのみ",d:"pate"},
- {t:4,name:"カウンター",shot:"カウンター5席の全景。暖かい照明と静かな空間",cam:"入口側から引きで固定。空席のまま",tel:"カウンター5席\nおひとりでも",snd:"BGMのみ",d:"counter"},
- {t:3,name:"空堀の夕景",shot:"夕方の空堀商店街のアーケードから店の入口へ",cam:"歩きながら撮影。手ぶれ補正をオンに",tel:"谷町六丁目駅 徒歩5分\n梅田から地下鉄10分",snd:"商店街のざわめきを小さく",d:"arcade"},
- {t:3,name:"店名と保存のお願い",shot:"店名のカードかロゴ。後ろにグラスを置いて少しぼかす",cam:"固定。最後の1秒は動かさない",tel:"創作Dining ENCOUNTER\n保存して、いつか一杯を",snd:"BGMをフェードアウト",d:"end"}
+ {t:3,name:"注いで、香る",shot:"テイスティンググラスに注ぎ、グラスを手に取って香りを確かめる手元",cam:"手元だけ。顔は映さない",tel:"ここでしか\n飲めないかもしれない",snd:"注ぐ音を少しだけ重ねる",d:"nose"},
+ {t:3,name:"カウンターと一皿",shot:"カウンターに鶏レバーのパテとウイスキーグラスを並べる。奥に5席のカウンター",cam:"斜め上45°から。手前の皿にピント、奥の席はぼかす",tel:"カウンター5席\nおひとりでも",snd:"BGMのみ",d:"pate"},
+ {t:4,name:"空堀から店名へ",shot:"夕方の空堀商店街を2秒 → 店名のカードかロゴを2秒",cam:"商店街は歩きながら（手ぶれ補正オン）。店名は固定して、最後の1秒は動かさない",tel:"谷町六丁目駅 徒歩5分\n創作Dining ENCOUNTER",snd:"商店街のざわめき → BGMをフェードアウト",d:"end"}
 ];
 const g='<defs><linearGradient id="am" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a646"/><stop offset="1" stop-color="#9b4f12"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4127"/><stop offset="1" stop-color="#3a2214"/></linearGradient></defs>';
 const glass=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#ffffff22" stroke="#ffffff88" stroke-width="1"/><rect x="${x+2}" y="${y+h*.45}" width="${w-4}" height="${h*.55-2}" rx="2" fill="url(#am)"/><rect x="${x+w*.25}" y="${y+h*.32}" width="${w*.4}" height="${w*.36}" fill="#ffffffaa" transform="rotate(12 ${x+w/2} ${y+h/2})"/>`;
