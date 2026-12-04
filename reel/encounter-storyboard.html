@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ENCOUNTER リール絵コンテ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a working plan for a small bar owner, calm and grown-up
+   IDEA a film storyboard sheet pinned behind the counter, frames drawn in the bar's low light
+   PICTURE nine-by-sixteen frames, each cut sketched as the phone screen will show it, with the Reels safe zone
+   COLOUR white sheet, oak brown band, whisky amber for what matters
+   TYPE Zen Old Mincho for the shop's voice in captions, Zen Kaku Gothic New for the plan
+   LAYOUT oak band with title and timeline; cut cards in two columns, one on phones; caption and checklists below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100c);--ink:light-dark(#1c1410,#f1e8df);--mut:light-dark(#6b5a4e,#b9a796);--line:light-dark(#e6ddd5,#3a2d24);--oak:light-dark(#3b2416,#2a1a10);--amb:light-dark(#b8661a,#e6a04a);--panel:light-dark(#faf6f2,#1e1712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--oak);color:#f6ece2}
+h1{font:900 clamp(30px,4.6vw,48px)/1.1 "Zen Kaku Gothic New",sans-serif;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+.lead{max-width:62ch;margin:0 0 22px;color:#e6d6c6}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px 24px;margin:0 0 26px;padding:0}
+.facts div{border-top:1px solid #6d4f3c;padding-top:8px}
+.facts dt{font-size:13px;color:#cdb7a3}.facts dd{margin:0;font-weight:700}
+.tl{display:flex;height:54px;border-radius:6px;overflow:hidden;background:#24160d}
+.tl a{display:flex;flex-direction:column;justify-content:center;padding:0 6px;color:#f6ece2;text-decoration:none;border-right:1px solid #3b2416;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden}
+.tl a:nth-child(odd){background:#5a3822}.tl a:nth-child(even){background:#4a2d1b}
+.tl a.key{background:var(--amb);color:#1c1410}
+.tl a:hover,.tl a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.tl b{font-size:14px}
+.tlnote{font-size:13px;color:#cdb7a3;margin:8px 0 0}
+h2{font:700 clamp(24px,3vw,32px)/1.2 "Zen Kaku Gothic New",sans-serif;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 22px;max-width:70ch}
+.cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
+.cut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);scroll-margin-top:16px}
+.cut.key{border-color:var(--amb);box-shadow:inset 4px 0 0 var(--amb)}
+.frame{position:relative;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#1d140e}
+.frame svg{position:absolute;inset:0;width:100%;height:100%}
+.no{display:flex;gap:10px;align-items:baseline;margin:0 0 4px}
+.no b{font-size:20px}.no span{color:var(--amb);font-weight:700;white-space:nowrap}
+.cut h3{margin:0 0 10px;font-size:17px;line-height:1.4}
+.cut dl{margin:0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:4px 10px;font-size:15px}
+.cut dt{color:var(--mut);font-size:13px;padding-top:2px}.cut dd{margin:0}
+.tel{font-family:"Zen Old Mincho",serif;font-weight:700;font-size:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.box{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--panel)}
+.box h3{margin:0 0 10px;font-size:18px}
+pre.cap{white-space:pre-wrap;font:15px/1.8 "Zen Kaku Gothic New",sans-serif;margin:0 0 14px;max-height:none}
+button{font:700 15px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--amb);background:var(--amb);color:#1c1410;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+ul.chk{list-style:none;padding:0;margin:0}
+ul.chk li{padding:8px 0 8px 30px;border-bottom:1px solid var(--line);position:relative}
+ul.chk li::before{content:"";position:absolute;left:2px;top:13px;width:16px;height:16px;border:2px solid var(--amb);border-radius:4px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin:0 0 8px}
+.why div{border-top:3px solid var(--amb);padding-top:10px}
+.why b{display:block;margin-bottom:4px}
+.small{font-size:13px;color:var(--mut)}
+.stack3{display:grid;gap:18px}
+@media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cut{grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px}.cut dl{grid-template-columns:minmax(0,1fr)}.cut dt{padding:6px 0 0}.tl a{padding:0 3px;font-size:12px}.tl a small{display:none}}
+@media(prefers-reduced-motion:no-preference){.pour{animation:pr 2.4s ease-in-out infinite}@keyframes pr{0%,100%{opacity:.55}50%{opacity:1}}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <h1>この一本のために、空堀へ。<br>ENCOUNTER リール絵コンテ</h1>
+  <p class="lead">お店のアカウントから投稿する30秒の縦型リールです。主役は料理ではなく<b>珍しいウイスキー</b>。40〜60代の方に「遠くても、この一本を飲みに行きたい」と思ってもらうことを狙います。</p>
+  <dl class="facts">
+   <div><dt>尺・形式</dt><dd>30秒／9:16 縦型</dd></div>
+   <div><dt>ターゲット</dt><dd>40〜60代のウイスキー好き</dd></div>
+   <div><dt>ゴール</dt><dd>保存 → 遠方から来店</dd></div>
+   <div><dt>トーン</dt><dd>静か・上質・音で魅せる</dd></div>
+  </dl>
+  <nav class="tl" id="tl" aria-label="カットのタイムライン"></nav>
+  <p class="tlnote">帯の幅＝秒数。金色が主役の「珍しいボトル」カット。タップでそのカットへ移動します。</p>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>40〜60代に届く、3つの設計</h2>
+  <div class="why">
+   <div><b>1カット3〜5秒、ゆっくり</b>若い世代向けの細かいカット割りは疲れさせます。ボトルのラベルが読める長さで見せます。</div>
+   <div><b>テロップは大きく、2行まで</b>老眼でも読める太さと大きさに。画面の下と右はリールのボタンで隠れるので、中央より上に置きます。</div>
+   <div><b>最初の1秒は「氷の音」</b>派手な演出より、グラスに注ぐ音と氷の音で「落ち着いた大人の店」と一瞬で伝えます。</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>絵コンテ（全8カット）</h2>
+  <p class="sub">点線の枠はテロップを置いてよい範囲（セーフゾーン）です。枠の外はリールの画面表示で隠れます。</p>
+  <div class="cuts" id="cuts"></div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel);border-top:1px solid var(--line)">
+ <div class="wrap cols">
+  <div class="box">
+   <h3>投稿キャプション（案）</h3>
+   <pre class="cap" id="cap">この一本のために、空堀へ。
+
+空堀商店街の小さなカウンター、創作Dining ENCOUNTERです。
+山崎・白州をはじめ、20種類以上のウイスキーをご用意しています。
+なかには、なかなかお目にかかれない一本も。
+
+ウイスキーに合わせた和と洋の創作料理、名物の鶏レバーのパテと一緒にどうぞ。
+カウンター5席、おひとりでもお気軽に。
+
+■アクセス
+大阪メトロ 谷町六丁目駅から徒歩約5分（空堀商店街内）
+梅田からは地下鉄で約10分
+近鉄 大阪上本町駅からも歩けます
+
+■ご予約
+DMまたはプロフィールのリンクから
+
+遠くからお越しの方は、飲みたい銘柄をDMでお知らせいただけると、ご用意を確認しておきます。
+保存して、大阪にお越しの際の「行きたいお店リスト」にどうぞ。
+
+#空堀商店街 #谷町六丁目 #谷六 #大阪ウイスキー #ウイスキーバー #大阪バー #ウイスキー好きと繋がりたい #ジャパニーズウイスキー #山崎 #白州 #大人の隠れ家 #大阪グルメ</pre>
+   <button type="button" id="copy">キャプションをコピー</button> <span id="msg" class="small" role="status"></span>
+  </div>
+  <div class="stack3">
+   <div class="box">
+    <h3>撮影前にお店と決めること</h3>
+    <ul class="chk">
+     <li>主役にする「珍しいボトル」を1本（予備に2本）。ラベルを映してよいか、銘柄名を出してよいか</li>
+     <li>そのボトルの一言紹介（蒸留所・年数・どこが珍しいか）。テロップとキャプションに使います</li>
+     <li>現在の営業時間・定休日・住所。掲載サイトの情報なので必ず確認</li>
+     <li>店主の手元や後ろ姿を映してよいか（顔出しの有無）</li>
+     <li>撮影日は開店前。お客さんが映らないようにする</li>
+    </ul>
+   </div>
+   <div class="box">
+    <h3>撮影と編集のコツ</h3>
+    <ul class="chk">
+     <li>スマホは縦向き、4K・30fps。照明は店の暖色のままで、窓や照明が背景に入る逆光は避ける</li>
+     <li>氷の音や注ぐ音は、スマホをグラスに近づけて別撮りしておく</li>
+     <li>BGMは静かなジャズかピアノ。お店（ビジネス）アカウントはリールで使える音源が限られるので、商用利用OKの音源から選ぶ</li>
+     <li>カバー画像はカット3（主役ボトル）。プロフィールの一覧で目立ちます</li>
+     <li>投稿は木・金の19〜21時ごろ。週末の予定を考える時間帯に届けます</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+ <p class="wrap small" style="margin-top:20px">お店の情報は、ホットペッパーグルメなどの掲載サイト（2026年7月更新）で確認したものです。梅田からの所要時間は目安です。</p>
+</section>
+
+<script>
+{
+const cuts=[
+ {t:3,name:"音で引き込む",shot:"グラスにウイスキーを注ぐ真横のアップ。氷がカランと鳴る",cam:"三脚で固定。スローモーション（120fps）でもOK",tel:"この一本のために、\n空堀へ。",snd:"氷の音 → 注ぐ音。BGMはまだ鳴らさない",d:"pour"},
+ {t:4,name:"ボトル棚",shot:"バックバーのボトルを横にゆっくりなめる",cam:"スマホを両手で持ち、左から右へ4秒かけてスライド",tel:"珍しいウイスキー\n20種類以上",snd:"BGMスタート（静かなジャズ）",d:"shelf"},
+ {t:5,name:"主役の一本",key:1,shot:"珍しいボトルのラベルに寄る。店主の手がボトルを持ち上げる",cam:"ラベルにピントを合わせ、ゆっくり寄る。ラベルが読める長さで止める",tel:"（銘柄名）\nなかなか出会えない一本",snd:"BGMのみ",d:"label"},
+ {t:4,name:"注いで、香る",shot:"テイスティンググラスに注ぎ、グラスを手に取って香りを確かめる手元",cam:"手元だけ。顔は映さない",tel:"ここでしか\n飲めないかもしれない",snd:"注ぐ音を少しだけ重ねる",d:"nose"},
+ {t:4,name:"合わせる一皿",shot:"鶏レバーのパテとウイスキーグラスを並べて",cam:"斜め上45°から。少しずつ回り込む",tel:"ウイスキーに合う\n名物 鶏レバーのパテ",snd:"BGMのみ",d:"pate"},
+ {t:4,name:"カウンター",shot:"カウンター5席の全景。暖かい照明と静かな空間",cam:"入口側から引きで固定。空席のまま",tel:"カウンター5席\nおひとりでも",snd:"BGMのみ",d:"counter"},
+ {t:3,name:"空堀の夕景",shot:"夕方の空堀商店街のアーケードから店の入口へ",cam:"歩きながら撮影。手ぶれ補正をオンに",tel:"谷町六丁目駅 徒歩5分\n梅田から地下鉄10分",snd:"商店街のざわめきを小さく",d:"arcade"},
+ {t:3,name:"店名と保存のお願い",shot:"店名のカードかロゴ。後ろにグラスを置いて少しぼかす",cam:"固定。最後の1秒は動かさない",tel:"創作Dining ENCOUNTER\n保存して、いつか一杯を",snd:"BGMをフェードアウト",d:"end"}
+];
+const g='<defs><linearGradient id="am" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a646"/><stop offset="1" stop-color="#9b4f12"/></linearGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4127"/><stop offset="1" stop-color="#3a2214"/></linearGradient></defs>';
+const glass=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#ffffff22" stroke="#ffffff88" stroke-width="1"/><rect x="${x+2}" y="${y+h*.45}" width="${w-4}" height="${h*.55-2}" rx="2" fill="url(#am)"/><rect x="${x+w*.25}" y="${y+h*.32}" width="${w*.4}" height="${w*.36}" fill="#ffffffaa" transform="rotate(12 ${x+w/2} ${y+h/2})"/>`;
+const bottle=(x,y,w,h,c)=>`<rect x="${x+w*.35}" y="${y}" width="${w*.3}" height="${h*.22}" fill="${c}"/><rect x="${x}" y="${y+h*.2}" width="${w}" height="${h*.8}" rx="${w*.18}" fill="${c}"/><rect x="${x+w*.12}" y="${y+h*.45}" width="${w*.76}" height="${h*.3}" fill="#efe2c8"/><rect x="${x+w*.1}" y="${y+h*.25}" width="${w*.12}" height="${h*.65}" fill="#ffffff22"/>`;
+const draw={
+ pour:`<rect width="90" height="160" fill="#1d140e"/><rect x="0" y="118" width="90" height="42" fill="url(#wd)"/><g transform="rotate(-50 62 40)">${bottle(52,14,18,52,"#6a3a14")}</g><path class="pour" d="M42 56 Q40 80 41 98" stroke="#e89a3a" stroke-width="2.4" fill="none"/>${glass(26,92,32,30)}<ellipse cx="42" cy="123" rx="20" ry="3" fill="#00000066"/>`,
+ shelf:`<rect width="90" height="160" fill="#20160f"/>`+[34,72,110].map(y=>`<rect x="0" y="${y+30}" width="90" height="4" fill="#7a4b2b"/>`+[0,1,2,3,4].map(i=>bottle(4+i*17,y+(i%2?4:0),12,26-(i%2?4:0),["#5a2e10","#2f4a2c","#7a4a1c","#3b2a4a","#8a5a20"][(i+y)%5])).join('')).join('')+`<path d="M18 152 H70 M64 147 L70 152 L64 157" stroke="#f0a646" stroke-width="2" fill="none"/>`,
+ label:`<rect width="90" height="160" fill="#18110c"/><circle cx="45" cy="70" r="46" fill="#3a2414" opacity=".6"/>${bottle(22,18,46,118,"#4a2a12")}<rect x="30" y="76" width="30" height="4" fill="#8a5a2a"/><rect x="33" y="84" width="24" height="3" fill="#b8661a"/><rect x="33" y="90" width="24" height="2" fill="#8a5a2a"/><path d="M68 120 q10 -2 14 8 v20 h-16 z" fill="#c98b62"/>`,
+ nose:`<rect width="90" height="160" fill="#1d140e"/><rect x="0" y="122" width="90" height="38" fill="url(#wd)"/><path d="M34 70 q-6 22 11 30 q17 -8 11 -30 z" fill="#ffffff22" stroke="#ffffffaa"/><path d="M36 86 q9 14 18 0 q0 10 -9 14 q-9 -4 -9 -14z" fill="url(#am)"/><rect x="44" y="100" width="2" height="18" fill="#ffffffaa"/><ellipse cx="45" cy="119" rx="10" ry="2.5" fill="#ffffffaa"/><path d="M40 62 q-4 -8 2 -14 M48 60 q4 -8 -2 -16" stroke="#f0a64688" fill="none"/><path d="M54 106 q16 -4 22 12 l-6 16 h-14 z" fill="#c98b62"/>`,
+ pate:`<rect width="90" height="160" fill="#1d140e"/><rect x="0" y="96" width="90" height="64" fill="url(#wd)"/><ellipse cx="38" cy="120" rx="30" ry="12" fill="#efe9df"/><ellipse cx="30" cy="116" rx="11" ry="5" fill="#d8a86a"/><ellipse cx="30" cy="115" rx="8" ry="3" fill="#8a5a42"/><ellipse cx="48" cy="121" rx="11" ry="5" fill="#d8a86a"/><ellipse cx="48" cy="120" rx="8" ry="3" fill="#8a5a42"/><circle cx="38" cy="126" r="2" fill="#5f8a3a"/>${glass(62,86,20,24)}`,
+ counter:`<rect width="90" height="160" fill="#20160f"/><rect x="0" y="20" width="90" height="56" fill="#2b1d13"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${6+i*14}" y="36" width="6" height="18" rx="2" fill="#6a3a14"/>`).join('')+[0,1,2].map(i=>`<circle cx="${20+i*25}" cy="12" r="5" fill="#f0a64655"/><circle cx="${20+i*25}" cy="12" r="2.5" fill="#ffd28a"/>`).join('')+`<path d="M0 92 L90 82 L90 98 L0 110 z" fill="#7a4b2b"/><path d="M0 110 L90 98 L90 160 L0 160z" fill="#3a2214"/>`+[0,1,2,3,4].map(i=>`<ellipse cx="${10+i*17}" cy="${124-i*2.4}" rx="6" ry="2.5" fill="#5a3822"/><rect x="${9+i*17}" y="${124-i*2.4}" width="2" height="24" fill="#2a1a10"/>`).join(''),
+ arcade:`<rect width="90" height="160" fill="#2a1d2e"/><path d="M0 0 L45 70 L90 0z" fill="#3d2b3a"/>`+[0,1,2,3].map(i=>`<path d="M${-10+i*6} ${12+i*14} Q45 ${44+i*7} ${100-i*6} ${12+i*14}" stroke="#7d6274" fill="none"/>`).join('')+`<path d="M0 60 L38 76 L38 116 L0 160z" fill="#4a3426"/><path d="M90 60 L52 76 L52 116 L90 160z" fill="#4a3426"/>`+[0,1,2].map(i=>`<rect x="${4+i*10}" y="${76+i*4}" width="6" height="12" fill="#ffcf7a" opacity=".8"/><rect x="${80-i*10}" y="${76+i*4}" width="6" height="12" fill="#ffcf7a" opacity=".8"/>`).join('')+`<path d="M38 116 L52 116 L90 160 L0 160z" fill="#5c4636"/><rect x="40" y="92" width="10" height="18" fill="#f0a646"/>`,
+ end:`<rect width="90" height="160" fill="#1d140e"/>${glass(56,98,22,26)}<circle cx="67" cy="110" r="22" fill="#1d140e88"/><rect x="12" y="62" width="66" height="30" rx="2" fill="none" stroke="#f0a646"/><text x="45" y="81" text-anchor="middle" font-size="9" font-family="serif" fill="#f6ece2" letter-spacing="1">ENCOUNTER</text>`
+};
+const safe='<rect x="6" y="16" width="64" height="104" fill="none" stroke="#ffffff70" stroke-dasharray="3 2" stroke-width=".8"/>';
+let s=0;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=x=>`0:${String(x).padStart(2,"0")}`;
+const rows=cuts.map((c,i)=>{const a=s;s+=c.t;return{...c,a,b:s,i:i+1}});
+document.getElementById('cuts').innerHTML=rows.map(c=>`<article class="cut${c.key?' key':''}" id="cut-${c.i}"><div class="frame"><svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="カット${c.i}のイメージ">${g}${draw[c.d]}${safe}</svg></div><div><p class="no"><b>カット${c.i}</b><span>${fmt(c.a)}–${fmt(c.b)}（${c.t}秒）</span></p><h3>${esc(c.name)}</h3><dl><dt>映すもの</dt><dd>${esc(c.shot)}</dd><dt>撮り方</dt><dd>${esc(c.cam)}</dd><dt>テロップ</dt><dd class="tel">${esc(c.tel).replace(/\n/g,'<br>')}</dd><dt>音</dt><dd>${esc(c.snd)}</dd></dl></div></article>`).join('');
+document.getElementById('tl').innerHTML=rows.map(c=>`<a href="#cut-${c.i}" class="${c.key?'key':''}" style="flex:${c.t}"><b>${c.i}</b><small>${c.t}秒</small></a>`).join('');
+const msg=document.getElementById('msg');
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('cap').textContent);msg.textContent='コピーしました'}catch(e){msg.textContent='コピーできませんでした。本文を選択してコピーしてください'}});
+}
+</script>
+</body>
+</html>
