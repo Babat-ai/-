@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新居 3D レイアウト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 引っ越し前のワクワクを支える、静かで実用的な道具
+   IDEA: 模型屋さんの白い住宅模型を机の上で覗き込む感覚
+   PICTURE: 間取りを立ち上げた3D模型そのもの（画面の主役）
+   COLOUR and TYPE: 白い壁と明るいフローリング、差し色はオレンジ1色 / Zen Kaku Gothic New
+   LAYOUT: 左に大きな3Dビュー、右に家具パネル。600px未満は縦積み */
+:root{color-scheme:light dark;--bg:light-dark(#eceae5,#15171b);--ink:light-dark(#1d1c1a,#ecebe8);--sub:light-dark(#6b675f,#a3a09a);--panel:light-dark(#fbfaf8,#1f2227);--line:light-dark(#dcd7ce,#343842);--acc:#d9662b;--accInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100vh}
+.stage{position:relative;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.top{position:absolute;left:16px;top:14px;right:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.top h1{font-size:22px;line-height:1.1;margin:0 12px 0 0;pointer-events:auto}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;pointer-events:auto}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:14px;padding:0 12px;min-height:38px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--accInk)}
+.hint{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--sub);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:4px 10px;border-radius:8px;pointer-events:none}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 18px 28px}
+h2{font-size:15px;margin:18px 0 8px}h2:first-child{margin-top:0}
+.cat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cat button,.btn{font:inherit;font-size:14px;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;cursor:pointer;text-align:left;line-height:1.25}
+.cat button small{display:block;color:var(--sub);font-size:12px}
+.cat button:hover,.btn:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sel{border:1px solid var(--line);border-radius:12px;padding:12px}
+.sel .name{font-weight:700;font-size:16px}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.dims label{font-size:12px;color:var(--sub)}
+.dims input{width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row .btn{flex:1 1 auto;text-align:center}
+.btn.danger{color:#c0392b}
+.empty{color:var(--sub);font-size:14px}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li button{width:100%;display:flex;justify-content:space-between;gap:8px;font:inherit;font-size:14px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:10px 2px;cursor:pointer;text-align:left}
+ul.list li button.on{color:var(--acc);font-weight:700}
+ul.list .num{white-space:nowrap;color:var(--sub)}
+.note{font-size:13px;color:var(--sub);margin-top:16px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub)}
+@media(max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}.top h1{font-size:18px;width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="load" id="load">3Dモデルを読み込み中…</div>
+    <div class="top">
+      <h1>新居 3D レイアウト</h1>
+      <div class="seg" id="views"><button data-v="persp" class="on">斜め</button><button data-v="top">真上</button><button data-v="eye">目線</button></div>
+      <div class="seg" id="walls"><button data-h="1" class="on">壁を低く</button><button data-h="2.4">実際の高さ</button></div>
+    </div>
+    <div class="hint">背景ドラッグで回転・ホイール/ピンチで拡大・家具はドラッグで移動（R で回転）</div>
+  </div>
+  <aside>
+    <h2>家具を追加</h2>
+    <div class="cat" id="cat"></div>
+    <h2>選択中の家具</h2>
+    <div id="sel"></div>
+    <h2>配置した家具</h2>
+    <ul class="list" id="list"></ul>
+    <div class="row" style="margin-top:12px"><button class="btn" id="reset">サンプル配置に戻す</button><button class="btn danger" id="clear">全部消す</button></div>
+    <p class="note">部屋の寸法は間取り図の帖数から推定したものです（誤差 ±10% 程度）。家具は最初にサンプル配置を置いています。配置はこのブラウザに自動保存されます。</p>
+  </aside>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+// ===== 1. 間取り図 → 座標 =====
+// 間取り図画像のピクセル座標で部屋を書き、S(1px=何m)を掛けて実寸にする
+const S = 0.0275, CX = 300, CY = 150, T = 0.12;
+const P = (x, y) => [(x - CX) * S, (y - CY) * S];
+
+const WOOD = 0xe6dfd3, TILE = 0xcfd2d4, CONC = 0xb9b6b0;
+const rooms = [
+  {n:'LDK 14.2帖', r:[92,120,345,245], c:WOOD},
+  {n:'洋室 4.5帖', r:[92,55,225,120], c:WOOD},
+  {n:'WIC', r:[225,55,305,120], c:WOOD},
+  {n:'納戸 4.3帖', r:[305,55,435,120], c:WOOD},
+  {n:'WC', r:[435,55,480,120], c:TILE},
+  {n:'SC', r:[480,55,555,120], c:WOOD},
+  {n:'廊下', r:[345,120,510,155], c:WOOD},
+  {n:'玄関', r:[510,120,555,180], c:0xa9a59e},
+  {n:'浴室', r:[345,155,410,225], c:TILE},
+  {n:'洗面', r:[410,155,510,225], c:TILE},
+  {n:'バルコニー', r:[22,68,92,245], c:CONC},
+];
+// 壁: [x1,y1,x2,y2,種類]  種類なし=壁 / 'w'=腰窓 / 'g'=掃き出し窓
+const walls = [
+  [92,55,150,55],[150,55,200,55,'w'],[200,55,360,55],[360,55,410,55,'w'],[410,55,555,55],
+  [92,55,92,120],[92,120,92,245,'g'],
+  [92,245,345,245],[345,225,345,245],[345,225,510,225],
+  [555,55,555,180],[510,180,520,180],[510,180,510,225],
+  [92,120,100,120],[215,120,225,120],[225,120,305,120],[305,120,395,120],[428,120,435,120],
+  [435,120,442,120],[473,120,480,120],[480,120,520,120],[550,120,555,120],
+  [225,55,225,75],[225,105,225,120],[305,55,305,120],[435,55,435,120],[480,55,480,120],
+  [345,155,345,225],[345,155,410,155],[410,155,425,155],[455,155,510,155],
+  [410,155,410,172],[410,200,410,225],[470,190,510,190],[470,190,470,225],[510,155,510,180],
+];
+// 備え付け設備: [x1,y1,x2,y2,高さ,色]
+const fixtures = [
+  [248,160,300,213,0.9,0xf4f3f0], [322,162,345,212,0.85,0xd8d2c6],
+  [350,190,405,220,0.55,0xffffff], [470,190,510,225,9,0xe9e7e2],
+  [445,66,468,96,0.42,0xffffff], [448,158,470,184,0.85,0xffffff], [414,192,440,220,0.12,0xffffff],
+  [228,58,302,72,1.8,0xddd5c7], [483,58,552,74,1.8,0xddd5c7],
+];
+
+// ===== 2. 家具カタログ（cm） =====
+const CAT = {
+  sofa3:{n:'ソファ 3人掛け',k:'sofa',w:190,d:85,h:80,c:0x7d8a96},
+  sofa2:{n:'ソファ 2人掛け',k:'sofa',w:150,d:80,h:80,c:0x9a8c7c},
+  dining:{n:'ダイニングテーブル',k:'table',w:135,d:80,h:72,c:0xb48b62},
+  chair:{n:'椅子',k:'chair',w:45,d:50,h:80,c:0x8c6a4a},
+  low:{n:'ローテーブル',k:'table',w:100,d:50,h:40,c:0xc9a27a},
+  tv:{n:'テレビ台＋テレビ',k:'tv',w:150,d:40,h:45,c:0x5a4636},
+  bedS:{n:'ベッド シングル',k:'bed',w:98,d:200,h:45,c:0xb9a389},
+  bedSD:{n:'ベッド セミダブル',k:'bed',w:122,d:200,h:45,c:0xb9a389},
+  bedD:{n:'ベッド ダブル',k:'bed',w:142,d:200,h:45,c:0xb9a389},
+  desk:{n:'デスク',k:'table',w:120,d:60,h:72,c:0xa27e5c},
+  shelf:{n:'本棚',k:'box',w:80,d:30,h:180,c:0xc4a682},
+  fridge:{n:'冷蔵庫',k:'box',w:60,d:66,h:170,c:0xdfe3e6},
+  washer:{n:'洗濯機',k:'box',w:60,d:60,h:100,c:0xf2f2f2},
+  rug:{n:'ラグ',k:'rug',w:200,d:140,h:1,c:0xc9b7a0},
+  plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
+};
+const px = (x, y) => P(x, y);
+const SAMPLE = () => [
+  {k:'tv', ...xy(165,235.5), rot:180}, {k:'rug', ...xy(160,205), rot:0},
+  {k:'sofa3', ...xy(160,172), rot:0}, {k:'low', ...xy(160,205), rot:0},
+  {k:'dining', ...xy(212,190), rot:90},
+  {k:'chair', ...xy(188,180), rot:90}, {k:'chair', ...xy(188,200), rot:90},
+  {k:'chair', ...xy(236,180), rot:-90}, {k:'chair', ...xy(236,200), rot:-90},
+  {k:'bedSD', ...xy(131,79), rot:90}, {k:'plant', ...xy(105,232), rot:0},
+].map((o, i) => ({id:i+1, w:CAT[o.k].w, d:CAT[o.k].d, h:CAT[o.k].h, ...o}));
+function xy(x, y){ const [a, b] = px(x, y); return {x:a, z:b}; }
+
+// ===== 3. Three.js の舞台 =====
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+document.getElementById('load').remove();
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(45, 1, 0.05, 200);
+const controls = new OrbitControls(cam, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8cfc2, 1.6));
+const sun = new THREE.DirectionalLight(0xfff4e6, 1.6);
+sun.position.set(-8, 14, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-10, right:10, top:10, bottom:-10, near:1, far:40});
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const std = c => new THREE.MeshStandardMaterial({color:c, roughness:0.85});
+const wallMat = std(0xf6f5f1);
+const glassMat = new THREE.MeshStandardMaterial({color:0x9fcbe6, transparent:true, opacity:0.32, depthWrite:false});
+function mesh(geo, mat, x, y, z, shadow = true){
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+  m.castShadow = shadow; m.receiveShadow = true; return m;
+}
+
+// 床と部屋名
+const floorG = new THREE.Group(); scene.add(floorG);
+function label(text){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d'); g.font = '700 64px "Zen Kaku Gothic New",sans-serif';
+  g.fillStyle = 'rgba(60,55,50,.55)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 256, 64);
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false}));
+  m.rotation.x = -Math.PI / 2; return m;
+}
+for (const rm of rooms){
+  const [a, b] = P(rm.r[0], rm.r[1]), [c, d] = P(rm.r[2], rm.r[3]);
+  floorG.add(mesh(new THREE.BoxGeometry(c - a, 0.02, d - b), std(rm.c), (a + c) / 2, -0.01, (b + d) / 2, false));
+  const l = label(rm.n); const sc = Math.min(1, (c - a) / 1.7);
+  l.scale.setScalar(sc); l.position.set((a + c) / 2, 0.012, (b + d) / 2); floorG.add(l);
+}
+
+// 壁（高さを切り替えられるよう関数で作り直す）
+const wallG = new THREE.Group(); scene.add(wallG);
+function seg(s, lo, hi, mat){
+  if (hi <= lo) return;
+  const [ax, az] = P(s[0], s[1]), [bx, bz] = P(s[2], s[3]);
+  const hor = s[1] === s[3];
+  const len = (hor ? Math.abs(bx - ax) : Math.abs(bz - az)) + T;
+  wallG.add(mesh(new THREE.BoxGeometry(hor ? len : T, hi - lo, hor ? T : len), mat, (ax + bx) / 2, (lo + hi) / 2, (az + bz) / 2, mat !== glassMat));
+}
+function buildWalls(H){
+  wallG.clear();
+  for (const s of walls){
+    if (s[4] === 'w'){ seg(s, 0, Math.min(0.9, H), wallMat); seg(s, 0.9, Math.min(2, H), glassMat); seg(s, 2, H, wallMat); }
+    else if (s[4] === 'g'){ seg(s, 0, Math.min(2.2, H), glassMat); seg(s, 2.2, H, wallMat); }
+    else seg(s, 0, H, wallMat);
+  }
+  for (const f of fixtures){
+    const [a, b] = P(f[0], f[1]), [c, d] = P(f[2], f[3]); const h = Math.min(f[4], H);
+    wallG.add(mesh(new THREE.BoxGeometry(c - a, h, d - b), std(f[5]), (a + c) / 2, h / 2, (b + d) / 2));
+  }
+  // コンロとシンク
+  const [ka, kb] = P(256, 192), [kc, kd] = P(292, 209);
+  wallG.add(mesh(new THREE.BoxGeometry(kc - ka, 0.01, kd - kb), std(0x222222), (ka + kc) / 2, 0.905, (kb + kd) / 2, false));
+  const [sa, sb] = P(258, 164), [sc2, sd] = P(292, 182);
+  wallG.add(mesh(new THREE.BoxGeometry(sc2 - sa, 0.01, sd - sb), std(0xa9adb0), (sa + sc2) / 2, 0.905, (sb + sd) / 2, false));
+}
+
+// ===== 4. 家具をつくる =====
+function build(it){
+  const def = CAT[it.k], w = it.w / 100, d = it.d / 100, h = it.h / 100;
+  const g = new THREE.Group(), m = std(def.c), dark = std(0x3a3a3a), white = std(0xf7f5f0);
+  const B = (W, H, D, x, y, z, mt = m) => g.add(mesh(new THREE.BoxGeometry(W, H, D), mt, x, y, z));
+  if (def.k === 'sofa'){
+    const a = Math.min(0.2, w * 0.12);
+    B(w, h * 0.5, d, 0, h * 0.25, 0); B(w, h, d * 0.25, 0, h / 2, -d / 2 + d * 0.125);
+    B(a, h * 0.72, d, -w / 2 + a / 2, h * 0.36, 0); B(a, h * 0.72, d, w / 2 - a / 2, h * 0.36, 0);
+  } else if (def.k === 'bed'){
+    const fh = Math.min(0.25, h * 0.5);
+    B(w, fh, d, 0, fh / 2, 0); B(w - 0.04, h - fh, d - 0.06, 0, fh + (h - fh) / 2, 0.02, white);
+    B(w, 0.8, 0.06, 0, 0.4, -d / 2 + 0.03);
+    B(Math.min(0.5, w * 0.4), 0.1, 0.32, -w * 0.22, h + 0.05, -d / 2 + 0.25, white);
+    if (w > 1.1) B(Math.min(0.5, w * 0.4), 0.1, 0.32, w * 0.22, h + 0.05, -d / 2 + 0.25, white);
+  } else if (def.k === 'table' || def.k === 'chair'){
+    const top = def.k === 'chair' ? 0.44 : h, L = 0.045;
+    B(w, 0.04, d, 0, top - 0.02, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(L, top - 0.04, L, sx * (w / 2 - L), (top - 0.04) / 2, sz * (d / 2 - L));
+    if (def.k === 'chair') B(w, h - top, 0.04, 0, top + (h - top) / 2, -d / 2 + 0.02);
+  } else if (def.k === 'tv'){
+    B(w, h, d, 0, h / 2, 0);
+    const tw = Math.min(1.24, w * 0.9);
+    B(0.3, 0.04, 0.2, 0, h + 0.02, 0, dark); B(0.06, 0.1, 0.04, 0, h + 0.09, 0, dark);
+    B(tw, tw * 0.58, 0.05, 0, h + 0.14 + tw * 0.29, 0, dark);
+  } else if (def.k === 'rug'){
+    g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), m, 0, 0.006, 0, false));
+  } else if (def.k === 'plant'){
+    g.add(mesh(new THREE.CylinderGeometry(w * 0.3, w * 0.24, 0.32, 20), std(0xe8e2d8), 0, 0.16, 0));
+    const leaf = mesh(new THREE.SphereGeometry(w / 2, 20, 14), m, 0, 0.32 + (h - 0.32) / 2, 0);
+    leaf.scale.y = (h - 0.32) / w; g.add(leaf);
+  } else B(w, h, d, 0, h / 2, 0);
+  g.position.set(it.x, 0, it.z); g.rotation.y = it.rot * Math.PI / 180; g.userData.id = it.id;
+  return g;
+}
+
+// ===== 5. 状態と保存 =====
+const KEY = 'room3d-v1';
+let items, sel = null;
+try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+if (!Array.isArray(items)) items = SAMPLE();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e){} };
+const furnG = new THREE.Group(); scene.add(furnG);
+const objs = new Map();
+function redraw(it){
+  const old = objs.get(it.id); if (old) furnG.remove(old);
+  const o = build(it); furnG.add(o); objs.set(it.id, o);
+}
+function redrawAll(){ furnG.clear(); objs.clear(); items.forEach(redraw); }
+const cur = () => items.find(i => i.id === sel);
+
+let selBox = null;
+function updateSel(){
+  if (selBox){ scene.remove(selBox); selBox.geometry.dispose(); selBox = null; }
+  const it = cur(); if (!it) return;
+  const geo = new THREE.EdgesGeometry(new THREE.BoxGeometry(it.w / 100 + 0.04, Math.max(it.h / 100, 0.02) + 0.02, it.d / 100 + 0.04));
+  selBox = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({color:0xd9662b}));
+  selBox.position.set(it.x, Math.max(it.h / 100, 0.02) / 2, it.z); selBox.rotation.y = it.rot * Math.PI / 180;
+  scene.add(selBox);
+}
+
+// ===== 6. パネル（HTML） =====
+const $ = id => document.getElementById(id);
+$('cat').innerHTML = Object.entries(CAT).map(([k, v]) => `<button data-k="${k}">${v.n}<small>${v.w}×${v.d}cm</small></button>`).join('');
+function select(id){ sel = id; updateSel(); panel(); }
+function panel(){
+  const it = cur();
+  $('sel').innerHTML = it ? `<div class="sel"><div class="name">${CAT[it.k].n}</div>
+    <div class="dims">${[['w','幅'],['d','奥行'],['h','高さ']].map(([f, l]) => `<label>${l} (cm)<input type="number" inputmode="numeric" min="1" max="500" data-f="${f}" value="${it[f]}"></label>`).join('')}</div>
+    <div class="row"><button class="btn" data-a="r90">90°回転</button><button class="btn" data-a="r15">15°回転</button><button class="btn" data-a="dup">複製</button><button class="btn danger" data-a="del">削除</button></div></div>`
+    : '<p class="empty">3Dの家具をクリックすると、ここでサイズ変更・回転・削除ができます。</p>';
+  $('list').innerHTML = items.length ? items.map(i => `<li><button data-id="${i.id}" class="${i.id === sel ? 'on' : ''}"><span>${CAT[i.k].n}</span><span class="num">${i.w}×${i.d}cm</span></button></li>`).join('')
+    : '<li class="empty">まだ家具がありません。上のボタンから追加してください。</li>';
+}
+function add(k, base){
+  const v = CAT[k], id = Math.max(0, ...items.map(i => i.id)) + 1;
+  const it = base ? {...base, id, x:base.x + 0.3, z:base.z + 0.3} : {id, k, w:v.w, d:v.d, h:v.h, rot:0, ...xy(170, 190)};
+  items.push(it); redraw(it); save(); select(id);
+}
+function act(a){
+  const it = cur(); if (!it) return;
+  if (a === 'del'){ items = items.filter(i => i !== it); furnG.remove(objs.get(it.id)); objs.delete(it.id); save(); select(null); return; }
+  if (a === 'dup') return add(it.k, it);
+  it.rot = (it.rot + (a === 'r90' ? 90 : 15)) % 360; redraw(it); updateSel(); save();
+}
+$('cat').addEventListener('click', e => { const b = e.target.closest('button'); if (b) add(b.dataset.k); });
+$('sel').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act(b.dataset.a); });
+$('sel').addEventListener('change', e => {
+  const f = e.target.dataset.f, it = cur(); if (!f || !it) return;
+  it[f] = Math.max(1, Math.min(500, Math.round(+e.target.value) || it[f])); e.target.value = it[f];
+  redraw(it); updateSel(); save(); panel();
+});
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) select(+b.dataset.id); });
+function twoStep(btn, fn){
+  const txt = btn.textContent; let armed = false;
+  btn.addEventListener('click', () => {
+    if (!armed){ armed = true; btn.textContent = 'もう一度押すと実行'; setTimeout(() => { armed = false; btn.textContent = txt; }, 3000); return; }
+    armed = false; btn.textContent = txt; fn(); redrawAll(); save(); select(null);
+  });
+}
+twoStep($('reset'), () => { items = SAMPLE(); });
+twoStep($('clear'), () => { items = []; });
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || !cur()) return;
+  if (e.key === 'r' || e.key === 'R') act('r90');
+  if (e.key === 'Delete' || e.key === 'Backspace') act('del');
+});
+
+// ===== 7. マウス/タッチで家具をドラッグ =====
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+const canvas = renderer.domElement;
+function aim(e){ const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, cam); }
+let drag = null, down = null;
+stage.addEventListener('pointerdown', e => {
+  if (e.target !== canvas) return;
+  aim(e); down = [e.clientX, e.clientY];
+  const h = ray.intersectObjects(furnG.children, true)[0];
+  if (!h) return;
+  let o = h.object; while (o.parent !== furnG) o = o.parent;
+  select(o.userData.id); ray.ray.intersectPlane(floor, hit);
+  drag = {ox:o.position.x - hit.x, oz:o.position.z - hit.z};
+  controls.enabled = false; canvas.setPointerCapture(e.pointerId);
+}, {capture:true});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return; aim(e);
+  if (!ray.ray.intersectPlane(floor, hit)) return;
+  const it = cur(), r2 = v => Math.round(v * 100) / 100;
+  it.x = r2(Math.max(-8, Math.min(8, hit.x + drag.ox))); it.z = r2(Math.max(-5, Math.min(5, hit.z + drag.oz)));
+  objs.get(it.id).position.set(it.x, 0, it.z); updateSel();
+});
+addEventListener('pointerup', e => {
+  if (drag){ drag = null; controls.enabled = true; save(); return; }
+  if (down && e.target === canvas && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) select(null);
+  down = null;
+});
+
+// ===== 8. 視点の切り替え =====
+const VIEWS = {
+  persp:{p:[-2.5, 10, 9], t:[0, 0, 0.3]},
+  top:{p:[0, 15, 0.01], t:[0, 0, 0]},
+  eye:{p:[xy(340, 137).x, 1.55, xy(340, 137).z], t:[xy(200, 195).x, 1.0, xy(200, 195).z]},
+};
+function view(v){
+  const V = VIEWS[v]; cam.position.set(...V.p); controls.target.set(...V.t); controls.update();
+  document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+}
+$('views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) view(b.dataset.v); });
+$('walls').addEventListener('click', e => {
+  const b = e.target.closest('[data-h]'); if (!b) return; buildWalls(+b.dataset.h);
+  document.querySelectorAll('#walls button').forEach(x => x.classList.toggle('on', x === b));
+});
+
+// ===== 9. 起動 =====
+const ro = new ResizeObserver(() => {
+  const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false);
+  cam.aspect = w / h; cam.updateProjectionMatrix();
+});
+ro.observe(stage);
+buildWalls(1); redrawAll(); panel(); view('persp');
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, cam); });
+}
+</script>
+</body>
+</html>
