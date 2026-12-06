@@ -104,7 +104,7 @@ const walls = [
   [92,55,92,120],[92,120,92,245,'g'],
   [92,245,345,245],[345,225,345,245],[345,225,510,225],
   [555,55,555,180],[510,180,520,180],[510,180,510,225],
-  [92,120,100,120],[215,120,225,120],[225,120,305,120],[338,120,435,120],
+  [92,120,133,120],[215,120,225,120],[225,120,305,120],[338,120,435,120],
   [435,120,442,120],[473,120,480,120],[480,120,520,120],[550,120,555,120],
   [225,55,225,82],[225,108,225,120],[305,55,305,62],[305,92,305,120],[435,55,435,120],[480,55,480,120],
   [310,155,345,155],[345,155,345,225],[345,155,410,155],[410,155,425,155],[455,155,510,155],
@@ -141,6 +141,7 @@ const CAT = {
   fridge:{n:'冷蔵庫',k:'box',w:60,d:66,h:170,c:0xdfe3e6},
   washer:{n:'洗濯機',k:'box',w:60,d:60,h:100,c:0xf2f2f2},
   rug:{n:'ラグ',k:'rug',w:200,d:140,h:1,c:0xc9b7a0},
+  lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const px = (x, y) => P(x, y);
@@ -148,7 +149,7 @@ const SAMPLE = () => [
   {k:'tvslat', ...xy(165,235.5), rot:180}, {k:'rug', ...xy(140,196), rot:0},
   {k:'couchR', ...xy(150,173.6), rot:0}, {k:'low', ...xy(126,195), rot:0},
   {k:'stool', ...xy(235,172), rot:90}, {k:'stool', ...xy(235,200), rot:90},
-  {k:'bedD', ...xy(396.5,83), rot:-90}, {k:'plant', ...xy(105,232), rot:0},
+  {k:'bedD', ...xy(396.5,83), rot:-90}, {k:'plant', ...xy(105,232), rot:0}, {k:'lamp', ...xy(98.5,146), rot:0},
   {k:'fridge', ...xy(329,205), rot:-90}, {k:'washer', ...xy(479.5,171.5), rot:180},
 ].map((o, i) => ({id:i+1, w:CAT[o.k].w, d:CAT[o.k].d, h:CAT[o.k].h, ...o}));
 function xy(x, y){ const [a, b] = px(x, y); return {x:a, z:b}; }
@@ -297,6 +298,26 @@ function build(it){
     B(w, 0.04, d, 0, top - 0.02, 0);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(L, top - 0.04, L, sx * (w / 2 - L), (top - 0.04) / 2, sz * (d / 2 - L));
     if (def.k === 'chair') B(w, h - top, 0.04, 0, top + (h - top) / 2, -d / 2 + 0.02);
+  } else if (def.k === 'lamp'){
+    // フロアランプ：丸い台座、180cmの支柱と上向きの皿形ライト、読書用アーム、操作ボックス
+    const k = h / 1.8, metal = new THREE.MeshStandardMaterial({color:def.c, roughness:0.3, metalness:0.6});
+    const glow = new THREE.MeshStandardMaterial({color:0xfff6e0, emissive:0xfff0d0, emissiveIntensity:0.6});
+    const C = (r1, r2, len, x, y, z, mt = metal) => g.add(mesh(new THREE.CylinderGeometry(r1, r2, len, 28), mt, x, y, z));
+    const R = Math.min(w, d) / 2 * 0.92, px2 = 0.035;
+    C(R, R, 0.012, 0, 0.006, 0, dark); C(R * 0.97, R, 0.022, 0, 0.023, 0);
+    C(0.009, 0.009, h - 0.05, -px2, 0.034 + (h - 0.05) / 2, 0);
+    C(0.115 * k, 0.03, 0.025, -px2, h - 0.01, 0); C(0.112 * k, 0.112 * k, 0.003, -px2, h + 0.004, 0, glow);
+    const ah = 1.0 * k, br = 0.05;
+    C(0.008, 0.008, ah - 0.034, px2, 0.034 + (ah - 0.034) / 2, 0);
+    const bend = mesh(new THREE.TorusGeometry(br, 0.008, 10, 20, Math.PI / 2), metal, px2 + br, ah, 0);
+    bend.rotation.z = Math.PI / 2; g.add(bend);
+    const arm = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26 * k, 12), metal, px2 + br + 0.13 * k, ah + br + 0.015, 0);
+    arm.rotation.z = Math.PI / 2 - 0.12; g.add(arm);
+    const hx = px2 + br + 0.26 * k;
+    C(0.006, 0.006, 0.04, hx, ah + br + 0.01, 0);
+    C(0.045, 0.05, 0.02, hx, ah + br - 0.015, 0); C(0.044, 0.044, 0.002, hx, ah + br - 0.026, 0, glow);
+    B(0.1, 0.1 * k, 0.03, 0, 0.82 * k, 0.012, metal);
+    for (const yy of [0.845, 0.795]){ const bt = mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.01, 16), dark, 0, yy * k, 0.03); bt.rotation.x = Math.PI / 2; g.add(bt); }
   } else if (def.k === 'couch'){
     // カウチソファ：2人掛け部分(奥行94) + カウチ部分(奥行d)、座面高47・脚高17、木の台座、クロームのソリ脚
     const sg = def.side, dp = Math.min(0.94, d), cw = Math.min(0.93, w * 0.45), bk = 0.23, z0 = -d / 2;
@@ -365,6 +386,8 @@ const KEY = 'room3d-v4';
 let items, sel = null;
 try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 if (!Array.isArray(items)) items = SAMPLE();
+// フロアランプを今の配置に1回だけ追加
+try { if (!localStorage.getItem('room3d-lamp')){ if (!items.some(i => i.k === 'lamp')) items.push({id:Math.max(0, ...items.map(i => i.id)) + 1, k:'lamp', w:25, d:25, h:180, rot:0, ...xy(98.5,146)}); localStorage.setItem('room3d-lamp', '1'); } } catch(e){}
 // 以前のテレビ台を手持ちのテレビ台に置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-tvslat')){ for (const i of items) if (i.k === 'tv') Object.assign(i, {k:'tvslat', w:180, d:40, h:50}); localStorage.setItem('room3d-tvslat', '1'); } } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e){} };
