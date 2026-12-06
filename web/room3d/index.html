@@ -141,6 +141,7 @@ const CAT = {
   fridge:{n:'冷蔵庫',k:'box',w:60,d:66,h:170,c:0xdfe3e6},
   washer:{n:'洗濯機',k:'box',w:60,d:60,h:100,c:0xf2f2f2},
   rug:{n:'ラグ',k:'rug',w:200,d:140,h:1,c:0xc9b7a0},
+  gchair:{n:'デスクチェア(メッシュ)',k:'gchair',w:67,d:67,h:130,c:0xdadad8},
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
   side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
@@ -151,7 +152,7 @@ const SAMPLE = () => [
   {k:'tvslat', ...xy(165,235.5), rot:180}, {k:'rug', ...xy(140,196), rot:0},
   {k:'couchR', ...xy(150,173.6), rot:0}, {k:'low', ...xy(126,195), rot:0},
   {k:'stool', ...xy(235,172), rot:90}, {k:'stool', ...xy(235,200), rot:90},
-  {k:'bedD', ...xy(396.5,83), rot:-90}, {k:'plant', ...xy(105,232), rot:0}, {k:'lamp', ...xy(98.5,146), rot:0}, {k:'side', ...xy(207,182), rot:-90}, {k:'marble', ...xy(175,65.5), rot:0},
+  {k:'bedD', ...xy(396.5,83), rot:-90}, {k:'plant', ...xy(105,232), rot:0}, {k:'lamp', ...xy(98.5,146), rot:0}, {k:'side', ...xy(207,182), rot:-90}, {k:'marble', ...xy(175,65.5), rot:0}, {k:'gchair', ...xy(175,88), rot:180},
   {k:'fridge', ...xy(329,205), rot:-90}, {k:'washer', ...xy(479.5,171.5), rot:180},
 ].map((o, i) => ({id:i+1, w:CAT[o.k].w, d:CAT[o.k].d, h:CAT[o.k].h, ...o}));
 function xy(x, y){ const [a, b] = px(x, y); return {x:a, z:b}; }
@@ -300,6 +301,41 @@ function build(it){
     B(w, 0.04, d, 0, top - 0.02, 0);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(L, top - 0.04, L, sx * (w / 2 - L), (top - 0.04) / 2, sz * (d / 2 - L));
     if (def.k === 'chair') B(w, h - top, 0.04, 0, top + (h - top) / 2, -d / 2 + 0.02);
+  } else if (def.k === 'gchair'){
+    // メッシュのデスクチェア：5本脚+キャスター、座面、収納式フットレスト、可動アーム、メッシュの背もたれ、ヘッド/腰クッション
+    const k = h / 1.3, sx = w / 0.67, fab = std(def.c), fab2 = std(0xc8c9c8);
+    const frameM = new THREE.MeshStandardMaterial({color:0xcfd0d0, roughness:0.45, metalness:0.25});
+    const meshM = new THREE.MeshStandardMaterial({color:0x9fa2a5, transparent:true, opacity:0.7, roughness:0.9, side:THREE.DoubleSide});
+    const R = Math.min(w, d) / 2 - 0.03;
+    for (let i = 0; i < 5; i++){
+      const a = i * Math.PI * 2 / 5, cx = Math.sin(a), cz = Math.cos(a);
+      const leg = mesh(new THREE.BoxGeometry(0.05, 0.035, R), frameM, cx * R / 2, 0.085, cz * R / 2); leg.rotation.y = a; g.add(leg);
+      const wh = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 14), dark, cx * (R - 0.01), 0.03, cz * (R - 0.01)); wh.rotation.set(0, a, Math.PI / 2); g.add(wh);
+      g.add(mesh(new THREE.BoxGeometry(0.02, 0.05, 0.02), frameM, cx * (R - 0.01), 0.07, cz * (R - 0.01)));
+    }
+    const sy = 0.48 * k;
+    g.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.07, 20), frameM, 0, 0.1, 0));
+    g.add(mesh(new THREE.CylinderGeometry(0.028, 0.028, sy - 0.2, 16), std(0x9a9c9e), 0, 0.13 + (sy - 0.2) / 2, 0));
+    B(0.22, 0.05, 0.22, 0, sy - 0.13, 0, frameM);
+    B(0.5 * sx, 0.08, 0.5, 0, sy - 0.05, 0.03, fab);
+    for (const s2 of [-1, 1]) B(0.05, 0.1, 0.5, s2 * (0.25 * sx + 0.01), sy - 0.04, 0.03, fab2);
+    B(0.52 * sx, 0.012, 0.012, 0, sy - 0.006, 0.28, fab2);
+    B(0.42 * sx, 0.05, 0.12, 0, sy - 0.16, 0.2, fab);
+    for (const s2 of [-1, 1]){
+      B(0.14, 0.03, 0.04, s2 * 0.25 * sx, sy - 0.11, -0.02, frameM);
+      B(0.04, 0.3, 0.05, s2 * 0.31 * sx, sy + 0.04, -0.02, fab);
+      B(0.09, 0.03, 0.24, s2 * 0.31 * sx, sy + 0.2, 0.0, fab);
+    }
+    const bg = new THREE.Group(), bh = h - sy - 0.02, ky = bh / 0.8;
+    const prof = [[0.21,0],[0.19,0.2],[0.26,0.48],[0.24,0.64],[0.15,0.8]];
+    const outline = sc => { const pts = prof.map(([x, y]) => new THREE.Vector2(x * sx * sc, y * ky * sc + (1 - sc) * 0.4 * ky)); return pts.concat(pts.slice().reverse().map(v => new THREE.Vector2(-v.x, v.y))); };
+    const outer = new THREE.Shape(outline(1)), inner = new THREE.Path(outline(0.8).reverse());
+    outer.holes.push(inner);
+    const fr = mesh(new THREE.ExtrudeGeometry(outer, {depth:0.05, bevelEnabled:true, bevelThickness:0.01, bevelSize:0.01, bevelSegments:2}), fab, 0, 0, -0.025); bg.add(fr);
+    bg.add(mesh(new THREE.ShapeGeometry(new THREE.Shape(outline(0.82))), meshM, 0, 0, 0, false));
+    bg.add(mesh(new THREE.BoxGeometry(0.3 * sx, 0.13 * ky, 0.08), fab, 0, 0.71 * ky, 0.05));
+    bg.add(mesh(new THREE.BoxGeometry(0.36 * sx, 0.17 * ky, 0.09), fab, 0, 0.15 * ky, 0.07));
+    bg.position.set(0, sy + 0.02, -0.22); bg.rotation.x = -0.1; g.add(bg);
   } else if (def.k === 'marble'){
     // 大理石調の天板 + 白い棚(前が開いている) + 黒い角パイプのコの字脚 + キャスター
     const top = 0.04, blk = new THREE.MeshStandardMaterial({color:0x151515, roughness:0.4, metalness:0.3});
@@ -449,6 +485,8 @@ const KEY = 'room3d-v4';
 let items, sel = null;
 try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 if (!Array.isArray(items)) items = SAMPLE();
+// デスクチェアを今の配置に1回だけ追加
+try { if (!localStorage.getItem('room3d-gchair')){ if (!items.some(i => i.k === 'gchair')) items.push({id:Math.max(0, ...items.map(i => i.id)) + 1, k:'gchair', w:67, d:67, h:130, rot:180, ...xy(175,88)}); localStorage.setItem('room3d-gchair', '1'); } } catch(e){}
 // 大理石調テーブルを今の配置に1回だけ追加
 try { if (!localStorage.getItem('room3d-marble')){ if (!items.some(i => i.k === 'marble')) items.push({id:Math.max(0, ...items.map(i => i.id)) + 1, k:'marble', w:100, d:45, h:72, rot:0, ...xy(175,65.5)}); localStorage.setItem('room3d-marble', '1'); } } catch(e){}
 // サイドテーブルを今の配置に1回だけ追加
