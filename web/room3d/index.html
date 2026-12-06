@@ -104,7 +104,7 @@ const walls = [
   [92,55,92,120],[92,120,92,245,'g'],
   [92,245,345,245],[345,225,345,245],[345,225,510,225],
   [555,55,555,180],[510,180,520,180],[510,180,510,225],
-  [92,120,100,120],[215,120,225,120],[225,120,305,120],[305,120,367,120],[400,120,435,120],
+  [92,120,100,120],[215,120,225,120],[225,120,305,120],[338,120,435,120],
   [435,120,442,120],[473,120,480,120],[480,120,520,120],[550,120,555,120],
   [225,55,225,82],[225,108,225,120],[305,55,305,62],[305,92,305,120],[435,55,435,120],[480,55,480,120],
   [310,155,345,155],[345,155,345,225],[345,155,410,155],[410,155,425,155],[455,155,510,155],
@@ -115,9 +115,9 @@ const fixtures = [
   // キッチン本体(奥行約60cm) / リビング側のカウンター(天板は木目) / レンジフード / 背面の収納
   [263,155,285,220,0.9,0xf4f3f0], [245,157,263,218,0.86,0xf4f3f0], [243,155,263,220,0.04,0xb48b62,0.86],
   [263,192,285,220,0.45,0xa9adb0,1.95], [318,157,343,190,2.2,0xe6e1d8],
-  // 浴槽 / PS / 柱 / トイレ / 洗面台 / 洗濯機パン
+  // 浴槽 / PS / 柱 / 洗濯機パン（トイレ・洗面台・引き戸は details() で細かく作る）
   [350,192,404,218,0.55,0xffffff], [470,190,510,225,9,0xe9e7e2], [283,105,305,120,9,0xf6f5f1],
-  [445,66,468,96,0.42,0xffffff], [411,201,440,222,0.85,0xffffff], [468,160,491,183,0.1,0xffffff],
+  [468,160,491,183,0.1,0xffffff],
   [228,58,302,72,1.8,0xddd5c7], [483,58,552,74,1.8,0xddd5c7],
 ];
 
@@ -221,6 +221,57 @@ function buildWalls(H){
   wallG.add(mesh(new THREE.BoxGeometry(kc - ka, 0.01, kd - kb), std(0x222222), (ka + kc) / 2, 0.905, (kb + kd) / 2, false));
   const [sa, sb] = P(266, 159), [sc2, sd] = P(283, 181);
   wallG.add(mesh(new THREE.BoxGeometry(sc2 - sa, 0.01, sd - sb), std(0xa9adb0), (sa + sc2) / 2, 0.905, (sb + sd) / 2, false));
+  details(H);
+}
+
+// 細かい設備（トイレ・2連洗面台・納戸の引き戸）
+function details(H){
+  const box = (w, h, d, x, y, z, c, sh = true) => { if (y - h / 2 < H) wallG.add(mesh(new THREE.BoxGeometry(w, h, d), c.isMaterial ? c : std(c), x, y, z, sh)); };
+  const cyl = (r1, r2, h, x, y, z, c, sz = 1) => { const m = mesh(new THREE.CylinderGeometry(r1, r2, h, 32), c.isMaterial ? c : std(c), x, y, z); m.scale.z = sz; wallG.add(m); return m; };
+  const china = new THREE.MeshStandardMaterial({color:0xfdfdfc, roughness:0.25});
+  const chrome = new THREE.MeshStandardMaterial({color:0xc4c9ce, roughness:0.25, metalness:0.35});
+
+  // トイレ：奥の壁にタンク、手前に楕円の便器、ウォシュレットの操作パネル、紙巻器
+  const [tx, back] = [P(457.5, 0)[0], P(0, 55)[1] + T / 2];
+  box(0.44, 0.42, 0.2, tx, 0.65, back + 0.11, china);
+  box(0.46, 0.03, 0.22, tx, 0.875, back + 0.11, china);
+  cyl(0.03, 0.03, 0.05, tx, 0.9, back + 0.08, chrome);
+  box(0.3, 0.12, 0.1, tx, 0.42, back + 0.25, china);
+  cyl(0.13, 0.16, 0.36, tx, 0.18, back + 0.47, china, 1.45);
+  cyl(0.19, 0.19, 0.05, tx, 0.385, back + 0.47, china, 1.4);
+  cyl(0.185, 0.185, 0.025, tx, 0.42, back + 0.48, 0xf1f1ef, 1.38);
+  box(0.06, 0.05, 0.22, tx + 0.23, 0.41, back + 0.3, 0xe4e6e8);
+  const side = P(480, 0)[0] - T / 2;
+  box(0.03, 0.1, 0.16, side - 0.015, 0.7, back + 0.55, chrome);
+  cyl(0.055, 0.055, 0.11, side - 0.07, 0.66, back + 0.55, 0xffffff).rotation.z = Math.PI / 2;
+
+  // 2連洗面台：南の壁沿い。収納付きカウンター、ボウル2つ、水栓2つ、鏡
+  const [vx0, wall] = [P(409, 0)[0], P(0, 225)[1] - T / 2], [vx1] = P(463, 0);
+  const vw = vx1 - vx0, vc = (vx0 + vx1) / 2, vd = 0.55, vz = wall - vd / 2;
+  box(vw, 0.76, vd - 0.02, vc, 0.38 + 0.04, vz + 0.01, 0xe6dccd);
+  box(vw, 0.08, vd - 0.06, vc, 0.04, vz + 0.03, 0x8f8a84);
+  box(vw + 0.01, 0.04, vd, vc, 0.82, vz, china);
+  for (const k of [-0.5, 0, 0.5]) box(0.008, 0.6, 0.01, vc + k * vw / 2, 0.45, wall - vd + 0.005, 0xb9ae9e);
+  for (const sx of [-1, 1]){
+    const bx = vc + sx * vw / 4;
+    cyl(0.2, 0.2, 0.012, bx, 0.845, vz + 0.04, 0xe9edf0, 0.8);
+    cyl(0.17, 0.12, 0.012, bx, 0.852, vz + 0.04, 0xdbe1e6, 0.78);
+    cyl(0.018, 0.018, 0.26, bx, 0.97, wall - 0.07, chrome);
+    box(0.03, 0.025, 0.16, bx, 1.09, wall - 0.13, chrome);
+    box(0.02, 0.03, 0.06, bx + 0.05, 0.98, wall - 0.07, chrome);
+  }
+  box(vw, 0.15, 0.015, vc, 0.915, wall - 0.008, china);
+  if (H > 1.9){
+    const glass = new THREE.MeshStandardMaterial({color:0xdbe9f1, roughness:0.08, metalness:0.1});
+    box(vw - 0.04, 0.8, 0.03, vc, 1.45, wall - 0.016, glass);
+    box(vw, 0.04, 0.12, vc, 1.87, wall - 0.06, 0xe6dccd);
+  }
+
+  // 納戸の引き戸：WIC側の開口(305〜338)、戸は開けた状態で壁側に寄せて表示
+  const [d0] = P(338, 0), [d1] = P(371, 0), dz = P(0, 120)[1] - T / 2 - 0.03;
+  box(d1 - d0, Math.min(2.0, H), 0.03, (d0 + d1) / 2, Math.min(2.0, H) / 2, dz, 0xd9cfc0);
+  box(0.02, 0.18, 0.02, d0 + 0.06, 1.0, dz - 0.02, 0x8a8580);
+  if (H > 2) box(P(338, 0)[0] - P(305, 0)[0], H - 2, T, (P(305, 0)[0] + P(338, 0)[0]) / 2, (H + 2) / 2, P(0, 120)[1], 0xf6f5f1);
 }
 
 // ===== 4. 家具をつくる =====
