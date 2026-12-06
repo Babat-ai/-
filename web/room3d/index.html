@@ -141,6 +141,7 @@ const CAT = {
   fridge:{n:'冷蔵庫',k:'box',w:60,d:66,h:170,c:0xdfe3e6},
   washer:{n:'洗濯機',k:'box',w:60,d:60,h:100,c:0xf2f2f2},
   rug:{n:'ラグ',k:'rug',w:200,d:140,h:1,c:0xc9b7a0},
+  side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
@@ -149,7 +150,7 @@ const SAMPLE = () => [
   {k:'tvslat', ...xy(165,235.5), rot:180}, {k:'rug', ...xy(140,196), rot:0},
   {k:'couchR', ...xy(150,173.6), rot:0}, {k:'low', ...xy(126,195), rot:0},
   {k:'stool', ...xy(235,172), rot:90}, {k:'stool', ...xy(235,200), rot:90},
-  {k:'bedD', ...xy(396.5,83), rot:-90}, {k:'plant', ...xy(105,232), rot:0}, {k:'lamp', ...xy(98.5,146), rot:0},
+  {k:'bedD', ...xy(396.5,83), rot:-90}, {k:'plant', ...xy(105,232), rot:0}, {k:'lamp', ...xy(98.5,146), rot:0}, {k:'side', ...xy(207,182), rot:-90},
   {k:'fridge', ...xy(329,205), rot:-90}, {k:'washer', ...xy(479.5,171.5), rot:180},
 ].map((o, i) => ({id:i+1, w:CAT[o.k].w, d:CAT[o.k].d, h:CAT[o.k].h, ...o}));
 function xy(x, y){ const [a, b] = px(x, y); return {x:a, z:b}; }
@@ -298,6 +299,28 @@ function build(it){
     B(w, 0.04, d, 0, top - 0.02, 0);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(L, top - 0.04, L, sx * (w / 2 - L), (top - 0.04) / 2, sz * (d / 2 - L));
     if (def.k === 'chair') B(w, h - top, 0.04, 0, top + (h - top) / 2, -d / 2 + 0.02);
+  } else if (def.k === 'side'){
+    // サイドテーブル：しずく形のウォールナット天板 + クロームの2本支柱 + V字の脚（高さ46〜76cm）
+    const metal = new THREE.MeshStandardMaterial({color:0xdfe2e5, roughness:0.15, metalness:0.6});
+    const pts = [[-0.3,0],[-0.12,-0.16],[0.12,-0.215],[0.27,-0.15],[0.3,0.04],[0.2,0.2],[-0.04,0.17]]
+      .map(([x, y]) => new THREE.Vector3(x * w / 0.6, y * d / 0.45, 0));
+    const shape = new THREE.Shape(new THREE.CatmullRomCurve3(pts, true).getPoints(80).map(v => new THREE.Vector2(v.x, v.y)));
+    const topGeo = new THREE.ExtrudeGeometry(shape, {depth:0.018, bevelEnabled:true, bevelThickness:0.004, bevelSize:0.004, bevelSegments:2});
+    const top = mesh(topGeo, new THREE.MeshStandardMaterial({color:def.c, roughness:0.55}), 0, h - 0.022, 0);
+    top.rotation.x = -Math.PI / 2; g.add(top);
+    const gm = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 24), metal, 0.05 * w / 0.6, h + 0.001, -0.05 * d / 0.45); g.add(gm);
+    const tube = (a, b, r = 0.011) => {
+      const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), len = va.distanceTo(vb);
+      const t = mesh(new THREE.CylinderGeometry(r, r, len, 14), metal, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+      t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); g.add(t);
+    };
+    const jz = -0.03, r0 = 0.013;
+    for (const px3 of [-0.022, 0.022]) tube([px3, r0, jz], [px3, h - 0.022, jz], 0.012);
+    const ends = [[-0.27 * w / 0.6, r0, -0.17 * d / 0.45], [0.27 * w / 0.6, r0, -0.17 * d / 0.45]];
+    for (const e of ends){
+      tube([0, r0, jz], e, r0);
+      g.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 12), std(0xf2f2f2), e[0], 0.003, e[2]));
+    }
   } else if (def.k === 'lamp'){
     // フロアランプ：丸い台座、180cmの支柱と上向きの皿形ライト、読書用アーム、操作ボックス
     const k = h / 1.8, metal = new THREE.MeshStandardMaterial({color:def.c, roughness:0.3, metalness:0.6});
@@ -386,6 +409,8 @@ const KEY = 'room3d-v4';
 let items, sel = null;
 try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 if (!Array.isArray(items)) items = SAMPLE();
+// サイドテーブルを今の配置に1回だけ追加
+try { if (!localStorage.getItem('room3d-side')){ if (!items.some(i => i.k === 'side')) items.push({id:Math.max(0, ...items.map(i => i.id)) + 1, k:'side', w:60, d:45, h:60, rot:-90, ...xy(207,182)}); localStorage.setItem('room3d-side', '1'); } } catch(e){}
 // フロアランプを今の配置に1回だけ追加
 try { if (!localStorage.getItem('room3d-lamp')){ if (!items.some(i => i.k === 'lamp')) items.push({id:Math.max(0, ...items.map(i => i.id)) + 1, k:'lamp', w:25, d:25, h:180, rot:0, ...xy(98.5,146)}); localStorage.setItem('room3d-lamp', '1'); } } catch(e){}
 // 以前のテレビ台を手持ちのテレビ台に置き換える（1回だけ）
