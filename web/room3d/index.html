@@ -129,6 +129,7 @@ const CAT = {
   chair:{n:'椅子',k:'chair',w:45,d:50,h:80,c:0x8c6a4a},
   stool:{n:'カウンタースツール',k:'stool',w:38,d:38,h:65,c:0x6e5240},
   low:{n:'ローテーブル',k:'table',w:100,d:50,h:40,c:0xc9a27a},
+  tvslat:{n:'テレビ台(手持ち)＋65型TV',k:'tvslat',w:180,d:40,h:50,c:0x8c7257},
   tv:{n:'テレビ台＋テレビ',k:'tv',w:150,d:40,h:45,c:0x5a4636},
   bedS:{n:'ベッド シングル',k:'bed',w:98,d:200,h:45,c:0xb9a389},
   bedSD:{n:'ベッド セミダブル',k:'bed',w:122,d:200,h:45,c:0xb9a389},
@@ -142,7 +143,7 @@ const CAT = {
 };
 const px = (x, y) => P(x, y);
 const SAMPLE = () => [
-  {k:'tv', ...xy(165,235.5), rot:180}, {k:'rug', ...xy(160,205), rot:0},
+  {k:'tvslat', ...xy(165,235.5), rot:180}, {k:'rug', ...xy(160,205), rot:0},
   {k:'sofa3', ...xy(160,172), rot:0}, {k:'low', ...xy(160,205), rot:0},
   {k:'stool', ...xy(235,172), rot:90}, {k:'stool', ...xy(235,200), rot:90},
   {k:'bedD', ...xy(396.5,83), rot:-90}, {k:'plant', ...xy(105,232), rot:0},
@@ -294,6 +295,27 @@ function build(it){
     B(w, 0.04, d, 0, top - 0.02, 0);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(L, top - 0.04, L, sx * (w / 2 - L), (top - 0.04) / 2, sz * (d / 2 - L));
     if (def.k === 'chair') B(w, h - top, 0.04, 0, top + (h - top) / 2, -d / 2 + 0.02);
+  } else if (def.k === 'tvslat'){
+    // 手持ちのテレビ台：黒い本体＋黒ガラス天板＋木のスリット扉4枚＋黒い脚
+    const legH = 0.06, top = 0.015, bodyH = h - legH - top, fz = d / 2;
+    const black = std(0x1e1e1f), glass = new THREE.MeshStandardMaterial({color:0x0c0c0e, roughness:0.08, metalness:0.2});
+    const groove = std(0x4a3b2d), slat = new THREE.MeshStandardMaterial({color:def.c, roughness:0.7});
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(0.04, legH, 0.04, sx * (w / 2 - 0.08), legH / 2, sz * (d / 2 - 0.06), black);
+    B(w, bodyH, d - 0.02, 0, legH + bodyH / 2, -0.01, black);
+    B(w + 0.004, top, d + 0.004, 0, h - top / 2, 0, glass);
+    const doorW = (w - 0.02) / 4, sw = 0.024, gap = 0.012, n = Math.floor((doorW - 0.01) / (sw + gap));
+    for (let i = 0; i < 4; i++){
+      const cx = -w / 2 + 0.01 + doorW * (i + 0.5);
+      B(doorW - 0.006, bodyH - 0.012, 0.012, cx, legH + bodyH / 2, fz - 0.016, groove);
+      const run = n * (sw + gap) - gap;
+      for (let j = 0; j < n; j++) B(sw, bodyH - 0.012, 0.012, cx - run / 2 + sw / 2 + j * (sw + gap), legH + bodyH / 2, fz - 0.006, slat);
+    }
+    // 65型テレビ（スタンドは中央）とサウンドバー
+    const tw = Math.min(1.45, w * 0.85), th = tw * 0.5625, ty = h + 0.08;
+    B(0.36, 0.012, 0.22, 0, h + 0.006, -0.06, black); B(0.08, 0.08, 0.04, 0, h + 0.05, -0.1, black);
+    B(tw, th, 0.03, 0, ty + th / 2, -0.1, black);
+    g.add(mesh(new THREE.PlaneGeometry(tw - 0.012, th - 0.012), new THREE.MeshStandardMaterial({color:0x050608, roughness:0.05, metalness:0.4}), 0, ty + th / 2, -0.084, false));
+    B(0.85, 0.065, 0.1, 0, h + 0.033, 0.08, std(0x2b2c2e));
   } else if (def.k === 'tv'){
     B(w, h, d, 0, h / 2, 0);
     const tw = Math.min(1.24, w * 0.9);
@@ -315,6 +337,8 @@ const KEY = 'room3d-v3';
 let items, sel = null;
 try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 if (!Array.isArray(items)) items = SAMPLE();
+// 以前のテレビ台を手持ちのテレビ台に置き換える（1回だけ）
+try { if (!localStorage.getItem('room3d-tvslat')){ for (const i of items) if (i.k === 'tv') Object.assign(i, {k:'tvslat', w:180, d:40, h:50}); localStorage.setItem('room3d-tvslat', '1'); } } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e){} };
 const furnG = new THREE.Group(); scene.add(furnG);
 const objs = new Map();
