@@ -123,6 +123,8 @@ const fixtures = [
 
 // ===== 2. 家具カタログ（cm） =====
 const CAT = {
+  couchR:{n:'カウチソファ(カウチ右)',k:'couch',w:243,d:185,h:72,c:0xbdb7af,side:1},
+  couchL:{n:'カウチソファ(カウチ左)',k:'couch',w:243,d:185,h:72,c:0xbdb7af,side:-1},
   sofa3:{n:'ソファ 3人掛け',k:'sofa',w:190,d:85,h:80,c:0x7d8a96},
   sofa2:{n:'ソファ 2人掛け',k:'sofa',w:150,d:80,h:80,c:0x9a8c7c},
   dining:{n:'ダイニングテーブル',k:'table',w:135,d:80,h:72,c:0xb48b62},
@@ -143,8 +145,8 @@ const CAT = {
 };
 const px = (x, y) => P(x, y);
 const SAMPLE = () => [
-  {k:'tvslat', ...xy(165,235.5), rot:180}, {k:'rug', ...xy(160,205), rot:0},
-  {k:'sofa3', ...xy(160,172), rot:0}, {k:'low', ...xy(160,205), rot:0},
+  {k:'tvslat', ...xy(165,235.5), rot:180}, {k:'rug', ...xy(140,196), rot:0},
+  {k:'couchR', ...xy(150,173.6), rot:0}, {k:'low', ...xy(126,195), rot:0},
   {k:'stool', ...xy(235,172), rot:90}, {k:'stool', ...xy(235,200), rot:90},
   {k:'bedD', ...xy(396.5,83), rot:-90}, {k:'plant', ...xy(105,232), rot:0},
   {k:'fridge', ...xy(329,205), rot:-90}, {k:'washer', ...xy(479.5,171.5), rot:180},
@@ -295,6 +297,32 @@ function build(it){
     B(w, 0.04, d, 0, top - 0.02, 0);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(L, top - 0.04, L, sx * (w / 2 - L), (top - 0.04) / 2, sz * (d / 2 - L));
     if (def.k === 'chair') B(w, h - top, 0.04, 0, top + (h - top) / 2, -d / 2 + 0.02);
+  } else if (def.k === 'couch'){
+    // カウチソファ：2人掛け部分(奥行94) + カウチ部分(奥行d)、座面高47・脚高17、木の台座、クロームのソリ脚
+    const sg = def.side, dp = Math.min(0.94, d), cw = Math.min(0.93, w * 0.45), bk = 0.23, z0 = -d / 2;
+    const wood = std(0xbfa685), seam = std(0xa9a39b);
+    const chrome = new THREE.MeshStandardMaterial({color:0xd5d9dd, roughness:0.2, metalness:0.5});
+    const tube = (len, x, y, z, flat) => { const t = mesh(new THREE.CylinderGeometry(0.013, 0.013, len, 12), chrome, x, y, z); if (flat) t.rotation.x = Math.PI / 2; g.add(t); };
+    const part = (x0, x1, depth, armed) => {
+      const pw = x1 - x0, cx = (x0 + x1) / 2;
+      B(pw - 0.04, 0.03, depth - 0.04, cx, 0.185, z0 + depth / 2, wood);
+      B(pw, 0.17, depth, cx, 0.285, z0 + depth / 2);
+      B(pw, 0.005, depth - bk, cx, 0.372, z0 + bk + (depth - bk) / 2, seam);
+      B(pw - 0.01, 0.095, depth - bk - 0.01, cx, 0.42, z0 + bk + (depth - bk) / 2);
+      B(pw, h - 0.37, bk, cx, 0.37 + (h - 0.37) / 2, z0 + bk / 2);
+      const pipe = std(0xe2ddd6);
+      B(pw - 0.01, 0.012, 0.012, cx, 0.468, z0 + depth - 0.01, pipe);
+      B(pw, 0.012, 0.012, cx, h - 0.005, z0 + bk - 0.005, pipe);
+      if (armed) B(0.18, h - 0.37, 0.62, sg > 0 ? x1 - 0.09 : x0 + 0.09, 0.37 + (h - 0.37) / 2, z0 + 0.31);
+      for (const lx of [x0 + 0.14, x1 - 0.14]){
+        const L = depth - 0.16;
+        tube(L, lx, 0.013, z0 + depth / 2, true);
+        tube(0.17, lx, 0.085, z0 + 0.08); tube(0.17, lx, 0.085, z0 + depth - 0.08);
+      }
+    };
+    const edge = sg * (w / 2 - cw);
+    if (sg > 0){ part(-w / 2, edge - 0.005, dp, false); part(edge, w / 2, d, true); }
+    else { part(edge + 0.005, w / 2, dp, false); part(-w / 2, edge, d, true); }
   } else if (def.k === 'tvslat'){
     // 手持ちのテレビ台：黒い本体＋黒ガラス天板＋木のスリット扉4枚＋黒い脚
     const legH = 0.06, top = 0.015, bodyH = h - legH - top, fz = d / 2;
@@ -333,7 +361,7 @@ function build(it){
 }
 
 // ===== 5. 状態と保存 =====
-const KEY = 'room3d-v3';
+const KEY = 'room3d-v4';
 let items, sel = null;
 try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 if (!Array.isArray(items)) items = SAMPLE();
