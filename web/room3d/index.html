@@ -145,6 +145,7 @@ const CAT = {
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
   side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
+  monstera:{n:'モンステラ(斑入り)',k:'monstera',w:45,d:45,h:120,c:0x1f5a2e},
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const px = (x, y) => P(x, y);
@@ -152,7 +153,7 @@ const SAMPLE = () => [
   {k:'tvslat', ...xy(165,213), rot:180}, {k:'rug', ...xy(138,184), rot:0},
   {k:'couchR', ...xy(150,164), rot:0}, {k:'low', ...xy(126,178), rot:0},
   {k:'stool', ...xy(235,175), rot:90}, {k:'stool', ...xy(235,201), rot:90},
-  {k:'bedD', ...xy(400,80.5), rot:-90}, {k:'plant', ...xy(101,211), rot:0}, {k:'lamp', ...xy(98,127.5), rot:0}, {k:'side', ...xy(205,182), rot:-90}, {k:'marble', ...xy(175,65), rot:0}, {k:'gchair', ...xy(175,84), rot:180},
+  {k:'bedD', ...xy(400,80.5), rot:-90}, {k:'monstera', ...xy(101,211), rot:0}, {k:'lamp', ...xy(98,127.5), rot:0}, {k:'side', ...xy(205,182), rot:-90}, {k:'marble', ...xy(175,65), rot:0}, {k:'gchair', ...xy(175,84), rot:180},
   {k:'fridge', ...xy(327,207), rot:-90}, {k:'washer', ...xy(476.5,171), rot:180},
 ].map((o, i) => ({id:i+1, w:CAT[o.k].w, d:CAT[o.k].d, h:CAT[o.k].h, ...o}));
 function xy(x, y){ const [a, b] = px(x, y); return {x:a, z:b}; }
@@ -325,6 +326,37 @@ function build(it){
     B(w, 0.04, d, 0, top - 0.02, 0);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(L, top - 0.04, L, sx * (w / 2 - L), (top - 0.04) / 2, sz * (d / 2 - L));
     if (def.k === 'chair') B(w, h - top, 0.04, 0, top + (h - top) / 2, -d / 2 + 0.02);
+  } else if (def.k === 'monstera'){
+    // 斑入りモンステラ：白い鉢+受け皿、土、モスポール、茎、切れ込みのある葉(キャンバスで描いた4種類)を16枚
+    const sc = Math.min(w, d) / 0.45, hk = h / 1.2, potH = 0.3 * hk, pr = 0.15 * sc;
+    const white = new THREE.MeshStandardMaterial({color:0xf4f3f0, roughness:0.35});
+    g.add(mesh(new THREE.CylinderGeometry(pr * 1.1, pr, 0.025, 32), white, 0, 0.0125, 0));
+    g.add(mesh(new THREE.CylinderGeometry(pr, pr * 0.75, potH, 32), white, 0, 0.025 + potH / 2, 0));
+    const base = 0.025 + potH - 0.02;
+    g.add(mesh(new THREE.CylinderGeometry(pr * 0.93, pr * 0.93, 0.01, 32), std(0x3b2c20), 0, base, 0));
+    const poleH = h * 0.8 - base;
+    g.add(mesh(new THREE.CylinderGeometry(0.024, 0.028, poleH, 12), std(0x6b5135), 0, base + poleH / 2, 0));
+    const stemM = std(0x5f7d45);
+    const tube = (a, b, r) => {
+      const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
+      const t = mesh(new THREE.CylinderGeometry(r, r * 1.2, va.distanceTo(vb), 8), stemM, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+      t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); g.add(t);
+    };
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const N = 16, top = h - 0.05;
+    for (let i = 0; i < N; i++){
+      const t = i / (N - 1), a = i * 2.39996 + rnd() * 0.4;
+      const L = (0.22 + 0.09 * rnd()) * sc * (0.8 + 0.35 * Math.sin(t * Math.PI));
+      const y = base + 0.12 + t * (top - base - 0.12), r = (0.04 + rnd() * 0.06) * sc;
+      const ex = Math.sin(a) * r, ez = Math.cos(a) * r;
+      tube([Math.sin(a) * 0.026, Math.max(base + 0.01, y - 0.2 - rnd() * 0.1), Math.cos(a) * 0.026], [ex, y, ez], 0.006);
+      const lg = new THREE.Group(); lg.position.set(ex, y, ez); lg.rotation.y = a;
+      const geo = new THREE.PlaneGeometry(L, L); geo.translate(0, -L / 2, 0);
+      const lm = leafMat(i % 4), leaf = new THREE.Mesh(geo, lm.mat);
+      leaf.customDepthMaterial = lm.depth; leaf.castShadow = true; leaf.receiveShadow = true;
+      leaf.rotation.set(-(i > N - 3 ? 0.55 : 0.85 + rnd() * 0.55), 0, (rnd() - 0.5) * 0.5);
+      lg.add(leaf); g.add(lg);
+    }
   } else if (def.k === 'gchair'){
     // メッシュのデスクチェア：5本脚+キャスター、座面、収納式フットレスト、可動アーム、メッシュの背もたれ、ヘッド/腰クッション
     const k = h / 1.3, sx = w / 0.67, fab = std(def.c), fab2 = std(0xc8c9c8);
@@ -504,11 +536,52 @@ function marbleTex(){
   return marbleCache;
 }
 
+// モンステラの葉：葉の形→斑(白い部分)→葉脈→切れ込みの順にキャンバスへ描く。4種類を作って使い回す
+const leafCache = [];
+function leafMat(v){
+  if (leafCache[v]) return leafCache[v];
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'); let seed = 31 + v * 97;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const outline = () => { x.beginPath(); x.moveTo(128, 20); x.bezierCurveTo(70, -6, 6, 40, 10, 120); x.bezierCurveTo(14, 190, 80, 236, 128, 252);
+    x.bezierCurveTo(176, 236, 242, 190, 246, 120); x.bezierCurveTo(250, 40, 186, -6, 128, 20); x.closePath(); };
+  outline(); x.fillStyle = '#1f5a2e'; x.fill();
+  x.save(); outline(); x.clip();
+  const side = rnd() < 0.5 ? -1 : 1, off = (rnd() * 2 - 1) * 45;
+  x.fillStyle = '#f2f1e9'; x.beginPath(); x.moveTo(128 + off, 0);
+  for (let yy = 16; yy <= 256; yy += 16) x.lineTo(128 + off + (rnd() - 0.5) * 34, yy);
+  x.lineTo(128 + side * 300, 256); x.lineTo(128 + side * 300, 0); x.closePath(); x.fill();
+  for (let k = 0; k < 9; k++){
+    const yy = 30 + rnd() * 200, s2 = rnd() < 0.5 ? -1 : 1;
+    x.strokeStyle = rnd() < 0.5 ? 'rgba(31,90,46,.8)' : 'rgba(242,241,233,.85)'; x.lineWidth = 2 + rnd() * 9;
+    x.beginPath(); x.moveTo(128, yy); x.quadraticCurveTo(128 + s2 * 60, yy + 10, 128 + s2 * (90 + rnd() * 40), yy + 30 + rnd() * 30); x.stroke();
+  }
+  x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 1.5;
+  for (let yy = 45; yy < 230; yy += 22) for (const s2 of [-1, 1]){ x.beginPath(); x.moveTo(128, yy); x.quadraticCurveTo(128 + s2 * 60, yy + 8, 128 + s2 * 125, yy + 40); x.stroke(); }
+  x.strokeStyle = '#d7e3c8'; x.lineWidth = 3; x.beginPath(); x.moveTo(128, 20); x.lineTo(128, 248); x.stroke();
+  x.restore();
+  x.globalCompositeOperation = 'destination-out'; x.lineCap = 'round';
+  for (const s2 of [-1, 1]) for (let k = 0; k < 5; k++){
+    const yy = 55 + k * 36 + rnd() * 10;
+    x.lineWidth = 5 + rnd() * 5; x.beginPath(); x.moveTo(128 + s2 * 135, yy + 34); x.lineTo(128 + s2 * (28 + rnd() * 30), yy); x.stroke();
+  }
+  for (let k = 0; k < 3; k++){ x.beginPath(); x.ellipse(128 + (rnd() < 0.5 ? -1 : 1) * (18 + rnd() * 14), 70 + rnd() * 130, 3, 7, 0.4, 0, 7); x.fill(); }
+  x.globalCompositeOperation = 'source-over';
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  leafCache[v] = {
+    mat: new THREE.MeshStandardMaterial({map:tex, alphaTest:0.5, side:THREE.DoubleSide, roughness:0.55}),
+    depth: new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking, map:tex, alphaTest:0.5}),
+  };
+  return leafCache[v];
+}
+
 // ===== 5. 状態と保存 =====
 const KEY = 'room3d-v5';
 let items, sel = null;
 try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 if (!Array.isArray(items)) items = SAMPLE();
+// 観葉植物をモンステラに置き換える（1回だけ）
+try { if (!localStorage.getItem('room3d-monstera')){ for (const i of items) if (i.k === 'plant') i.k = 'monstera'; localStorage.setItem('room3d-monstera', '1'); } } catch(e){}
 // デスクチェアを今の配置に1回だけ追加
 try { if (!localStorage.getItem('room3d-gchair')){ if (!items.some(i => i.k === 'gchair')) items.push({id:Math.max(0, ...items.map(i => i.id)) + 1, k:'gchair', w:67, d:67, h:130, rot:180, ...xy(175,88)}); localStorage.setItem('room3d-gchair', '1'); } } catch(e){}
 // 大理石調テーブルを今の配置に1回だけ追加
