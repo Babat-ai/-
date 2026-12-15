@@ -5,43 +5,13 @@ const fs = require('fs');
 const {chromium} = require('playwright');
 const OUT = process.argv[2];
 
-const EXT = 150, INT = 100;                  // 壁の厚さ（外壁・間仕切り）
-const LDK_D = 2750, ROW_S = LDK_D + INT;     // LDKの南北、北側の部屋の南面
-const YOU = {x0:150, x1:3680, d:1620}, WIC = {x0:3780, x1:5850, d:1620}, NAN = {x0:5950, x1:9570, d:1645};
-const K = {table:[3960, 4410], body:[4410, 5060], len:1805, wall:6560};
-const UB = {x0:6660, x1:8410, d:1750}, SEN = {x0:8510, x1:10010};
-
-// ---- 壁 [x0,y0,x1,y1, 種類]  種類: 'w'=窓, 'e'=推定 ----
-const W = [];
-const wall = (x0, y0, x1, y1, k) => W.push([x0, y0, x1, y1, k]);
-// 南の外壁
-wall(-EXT, -EXT, 10910, 0);
-// LDKの窓の壁：南側385・窓1,940・北側425（全長2,750）
-wall(-EXT, 0, 0, 385); wall(-EXT, 385, 0, 2325, 'w'); wall(-EXT, 2325, 0, ROW_S);
-// LDKと北側の部屋の間（Y 2750〜2850）
-wall(0, LDK_D, 1460, ROW_S);                          // 洋室側の壁1,460 → その先2,220が引き戸の開口
-wall(3680, LDK_D, 5950, ROW_S);                       // WICの南の壁
-wall(5950, LDK_D, 6160, ROW_S);                       // 納戸：壁210
-wall(7640, LDK_D, 9570, ROW_S);                       // 開口1,480の先の壁
-wall(9570, LDK_D, 9770, ROW_S, 'e'); wall(10470, LDK_D, 12350, ROW_S, 'e'); wall(13050, LDK_D, 13194, ROW_S, 'e');
-// 洋室の西の外壁（小窓 W530）
-wall(-EXT, ROW_S, YOU.x0, 2950); wall(-EXT, 2950, YOU.x0, 3480, 'w'); wall(-EXT, 3480, YOU.x0, ROW_S + YOU.d + EXT);
-// 北の外壁（洋室・WIC：奥行1,620／納戸：1,645）と北の窓 W800
-const yN = ROW_S + YOU.d, yN2 = ROW_S + NAN.d;
-wall(YOU.x0, yN, 2025, yN + EXT); wall(2025, yN, 2825, yN + EXT, 'w'); wall(2825, yN, WIC.x1 + INT, yN + EXT);
-wall(NAN.x0 - INT, yN2, 7910, yN2 + EXT); wall(7910, yN2, 8710, yN2 + EXT, 'w'); wall(8710, yN2, 13344, yN2 + EXT, 'e');
-// 間仕切り：洋室｜WIC｜納戸（WICは通り抜け：西に500・東に490の開口）
-wall(3680, ROW_S, 3780, 3370); wall(3680, 3870, 3780, yN);
-wall(5850, ROW_S, 5950, 3450); wall(5850, 3940, 5950, yN2);
-// 推定：WC・SC・玄関まわり
-wall(9570, ROW_S, 9670, yN2, 'e'); wall(10930, ROW_S, 11030, yN2, 'e');
-wall(13194, 850, 13344, yN2 + EXT, 'e');
-wall(11745, 850, 12150, 950, 'e'); wall(13050, 850, 13344, 950, 'e'); wall(11745, 950, 11845, 1750, 'e');
-// キッチン背面の壁（浴室側）・浴室・洗面所
-wall(K.wall, 0, UB.x0, UB.d + INT);
-wall(K.wall, UB.d, 8900, UB.d + INT); wall(9700, UB.d, 11845, UB.d + INT, 'e');
-wall(UB.x1, 0, SEN.x0, 600); wall(UB.x1, 1400, SEN.x0, UB.d);
-wall(10760, 0, 10910, 1750, 'e');
+// 間取り（壁と部屋の寸法）は 3Dモデルの index.html と共有している。ここで読み込む
+const vm = require('vm');
+const SRC = require('path').join(__dirname, '..', 'index.html');
+const src = fs.readFileSync(SRC, 'utf8');
+const blk = src.slice(src.indexOf('// ==PLAN DATA=='), src.indexOf('// ==END PLAN DATA==')).replace(/^const /gm, 'var ');
+const ctx = {}; vm.createContext(ctx); vm.runInContext(blk, ctx);
+const {EXT, INT, LDK_D, ROW_S, YOU, WIC, NAN, K, UB, SEN, yN, yN2, W} = ctx;
 
 // ---- 設備・収納 [x0,y0,x1,y1, ラベル, 種類]  種類: 'fix' 'dash'(吊戸棚) 'solid' 'e'(推定) ----
 const F = [
@@ -98,7 +68,7 @@ const text = (x, y, s, cls) => String(s).split('\n').map((t, i, a) => `<text cla
 
 function walls(){
   return W.map(([x0, y0, x1, y1, k]) => {
-    if (k === 'w'){
+    if (k === 'w' || k === 'g' || k === 's'){
       const hor = (x1 - x0) > (y1 - y0);
       const line = hor ? `<line class="glass" x1="${sx(x0)}" y1="${sy((y0 + y1) / 2)}" x2="${sx(x1)}" y2="${sy((y0 + y1) / 2)}"/>` : `<line class="glass" x1="${sx((x0 + x1) / 2)}" y1="${sy(y0)}" x2="${sx((x0 + x1) / 2)}" y2="${sy(y1)}"/>`;
       return rect(x0, y0, x1, y1, 'win') + line;
