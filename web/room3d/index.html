@@ -159,6 +159,8 @@ const fixtures = [
 
 // ===== 2. 家具カタログ（cm） =====
 const CAT = {
+  sofa2p:{n:'2Pソファ(モーブ・ベルベット)',k:'mod',w:150,d:95,h:64,c:0x998e9b,back:2},
+  ottoman:{n:'オットマン(モーブ・ベルベット)',k:'mod',w:65,d:95,h:44,c:0x8a7f8d,back:0},
   couchR:{n:'カウチソファ(カウチ右)',k:'couch',w:243,d:185,h:72,c:0xbdb7af,side:1},
   couchL:{n:'カウチソファ(カウチ左)',k:'couch',w:243,d:185,h:72,c:0xbdb7af,side:-1},
   sofa3:{n:'ソファ 3人掛け',k:'sofa',w:190,d:85,h:80,c:0x7d8a96},
@@ -186,9 +188,9 @@ const CAT = {
 };
 const SAMPLE = () => [
   {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'rug', ...xy(1000, 1250), rot:0},
-  {k:'couchR', ...xy(1565, 1775), rot:0}, {k:'low', ...xy(1000, 1250), rot:0},
+  {k:'ottoman', ...xy(475, 2245), rot:0}, {k:'sofa2p', ...xy(1550, 2245), rot:0}, {k:'low', ...xy(1000, 1250), rot:0},
   {k:'stool', ...xy(3700, 600), rot:90}, {k:'stool', ...xy(3700, 1200), rot:90},
-  {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(200, 2550), rot:0},
+  {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
   {k:'side', ...xy(3050, 1500), rot:-90}, {k:'marble', ...xy(2425, yN - 225), rot:0}, {k:'gchair', ...xy(2425, yN - 820), rot:180},
   {k:'fridge', ...xy(K.wall - 330, 450), rot:-90}, {k:'washer', ...xy(10360, UB.d - 320), rot:180},
 ].map((o, i) => ({id:i+1, w:CAT[o.k].w, d:CAT[o.k].d, h:CAT[o.k].h, ...o}));
@@ -541,6 +543,22 @@ function build(it){
     const tw = Math.min(1.24, w * 0.9);
     B(0.3, 0.04, 0.2, 0, h + 0.02, 0, dark); B(0.06, 0.1, 0.04, 0, h + 0.09, 0, dark);
     B(tw, tw * 0.58, 0.05, 0, h + 0.14 + tw * 0.29, 0, dark);
+  } else if (def.k === 'mod'){
+    // モジュールソファ：脚12cm、座面44cm、背クッションの上端64cm。角は丸く、生地はベルベット調
+    const fab = new THREE.MeshPhysicalMaterial({color:def.c, roughness:0.9, sheen:1, sheenRoughness:0.45, sheenColor:new THREE.Color(0xd2c8d2)});
+    const P = (W, H, D, x, y, z, rx = 0) => { const o = mesh(softBox(W, H, D, Math.min(0.085, H / 2.2, W / 4)), fab, x, y, z); o.rotation.x = rx; g.add(o); };
+    P(w - 0.06, 0.05, d - 0.06, 0, 0.135, 0);                       // 下の薄い台
+    P(w, 0.3, d, 0, 0.29, 0);                                        // ふっくらした座面
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.11, 12), dark, sx * (w / 2 - 0.09), 0.055, sz * (d / 2 - 0.09)));
+    if (def.back){
+      P(w - 0.02, 0.33, 0.09, 0, 0.47, -d / 2 + 0.055);              // 背もたれの板
+      const cw = (w - 0.04) / def.back;
+      for (let i = 0; i < def.back; i++){
+        const bx = -w / 2 + 0.02 + cw * (i + 0.5);
+        P(cw - 0.03, 0.33, 0.2, bx, h - 0.165, -d / 2 + 0.18, -0.22);     // 背クッション
+        P(Math.min(0.56, cw - 0.12), 0.26, 0.15, bx, 0.57, -d / 2 + 0.34, -0.18); // 腰当てクッション
+      }
+    }
   } else if (def.k === 'rug'){
     g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), m, 0, 0.006, 0, false));
   } else if (def.k === 'plant'){
@@ -550,6 +568,18 @@ function build(it){
   } else B(w, h, d, 0, h / 2, 0);
   g.position.set(it.x, 0, it.z); g.rotation.y = it.rot * Math.PI / 180; g.userData.id = it.id;
   return g;
+}
+
+// 角の丸い箱（m）：箱の頂点を、内側の箱からの距離が半径 r になるように動かす
+function softBox(w, h, d, r){
+  const geo = new THREE.BoxGeometry(w, h, d, 10, 6, 10), p = geo.attributes.position, v = new THREE.Vector3();
+  const hw = w / 2 - r, hh = h / 2 - r, hd = d / 2 - r, cl = THREE.MathUtils.clamp;
+  for (let i = 0; i < p.count; i++){
+    v.fromBufferAttribute(p, i);
+    const c = new THREE.Vector3(cl(v.x, -hw, hw), cl(v.y, -hh, hh), cl(v.z, -hd, hd)), dl = v.clone().sub(c);
+    if (dl.lengthSq() > 0) dl.setLength(r); c.add(dl); p.setXYZ(i, c.x, c.y, c.z);
+  }
+  geo.computeVertexNormals(); return geo;
 }
 
 // 大理石の模様をキャンバスに描いてテクスチャにする（毎回同じ模様になるよう乱数を固定）
@@ -616,6 +646,16 @@ const KEY = 'room3d-v6';   // 実測の間取りに変えたので、保存の�
 let items, sel = null;
 try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 if (!Array.isArray(items)) items = SAMPLE();
+// カウチソファを、2Pソファ＋オットマンに置き換える（1回だけ）
+try { if (!localStorage.getItem('room3d-2p')){
+  if (!items.some(i => i.k === 'sofa2p')){
+    items = items.filter(i => i.k !== 'couchR' && i.k !== 'couchL');
+    let id = Math.max(0, ...items.map(i => i.id));
+    for (const [k, x] of [['ottoman', 475], ['sofa2p', 1550]]) items.push({id:++id, k, w:CAT[k].w, d:CAT[k].d, h:CAT[k].h, rot:0, ...xy(x, 2245)});
+    const lamp = items.find(i => i.k === 'lamp'); if (lamp) Object.assign(lamp, xy(2450, 2550));
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-2p', '1');
+} } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e){} };
 const furnG = new THREE.Group(); scene.add(furnG);
 const objs = new Map();
