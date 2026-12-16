@@ -1,0 +1,1624 @@
+{
+ "project": {
+  "canvas": "1080x1920 (9:16)",
+  "fps": 30,
+  "duration_sec": 85.867
+ },
+ "sources": {
+  "IMG_1051": "男性インタビュー本編 (2:39)",
+  "IMG_1052": "シューズのアップ (0:47) ※映像のみ使用・音声はミュート",
+  "logo": "logo_outline.png (白フチ付きロゴ, 透過PNG)"
+ },
+ "notes": [
+  "時間はすべて秒。clipsは完成タイムライン順に隙間なく並べる(out_start)。",
+  "video_src=IMG_1052のクリップは、映像はIMG_1052のvideo_inから、音声はIMG_1051のaudio_inから(声はインタビューのまま、画面だけ靴)。",
+  "zoom: scale倍に拡大し、元映像の幅×center_x / 高さ×center_y の点を画面中央に置く(はみ出す場合は端に寄せる)。テロップが切り替わる瞬間にズームも切り替わる。",
+  "gain_db: そのクリップの音量調整(インタビュイーの声を+10〜15dB上げてインタビュアーとそろえている)。",
+  "値段(5万)のくだりはご本人の希望でカット済み。"
+ ],
+ "clips": [
+  {
+   "segment": "HOOK",
+   "speaker": "I",
+   "out_start": 0.0,
+   "duration": 1.3333,
+   "audio_src": "IMG_1051",
+   "audio_in": 56.2,
+   "video_src": "IMG_1051",
+   "video_in": 56.2,
+   "zoom": null,
+   "gain_db": 1.0,
+   "telop_index": 0
+  },
+  {
+   "segment": "S1",
+   "speaker": "I",
+   "out_start": 1.3333,
+   "duration": 1.9,
+   "audio_src": "IMG_1051",
+   "audio_in": 30.78,
+   "video_src": "IMG_1051",
+   "video_in": 30.78,
+   "zoom": null,
+   "gain_db": 1.5,
+   "telop_index": 0
+  },
+  {
+   "segment": "S2",
+   "speaker": "A",
+   "out_start": 3.2333,
+   "duration": 2.1,
+   "audio_src": "IMG_1051",
+   "audio_in": 33.25,
+   "video_src": "IMG_1051",
+   "video_in": 33.25,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 10.9,
+   "telop_index": 0
+  },
+  {
+   "segment": "S3",
+   "speaker": "I",
+   "out_start": 5.3333,
+   "duration": 0.7,
+   "audio_src": "IMG_1051",
+   "audio_in": 35.48,
+   "video_src": "IMG_1051",
+   "video_in": 35.48,
+   "zoom": null,
+   "gain_db": 4.5,
+   "telop_index": 0
+  },
+  {
+   "segment": "S3",
+   "speaker": "I",
+   "out_start": 6.0333,
+   "duration": 0.8333,
+   "audio_src": "IMG_1051",
+   "audio_in": 36.18,
+   "video_src": "IMG_1051",
+   "video_in": 36.18,
+   "zoom": null,
+   "gain_db": 4.5,
+   "telop_index": 1
+  },
+  {
+   "segment": "S4",
+   "speaker": "A",
+   "out_start": 6.8667,
+   "duration": 1.0667,
+   "audio_src": "IMG_1051",
+   "audio_in": 37.35,
+   "video_src": "IMG_1051",
+   "video_in": 37.35,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 10.8,
+   "telop_index": 0
+  },
+  {
+   "segment": "S4",
+   "speaker": "A",
+   "out_start": 7.9333,
+   "duration": 1.3333,
+   "audio_src": "IMG_1051",
+   "audio_in": 38.42,
+   "video_src": "IMG_1051",
+   "video_in": 38.42,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 10.8,
+   "telop_index": 1
+  },
+  {
+   "segment": "S5",
+   "speaker": "I",
+   "out_start": 9.2667,
+   "duration": 1.8667,
+   "audio_src": "IMG_1051",
+   "audio_in": 43.9,
+   "video_src": "IMG_1051",
+   "video_in": 43.9,
+   "zoom": null,
+   "gain_db": 1.7,
+   "telop_index": 0
+  },
+  {
+   "segment": "S6",
+   "speaker": "A",
+   "out_start": 11.1333,
+   "duration": 2.4667,
+   "audio_src": "IMG_1051",
+   "audio_in": 46.1,
+   "video_src": "IMG_1051",
+   "video_in": 46.1,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 13.8,
+   "telop_index": 0
+  },
+  {
+   "segment": "S6",
+   "speaker": "A",
+   "out_start": 13.6,
+   "duration": 1.0667,
+   "audio_src": "IMG_1051",
+   "audio_in": 48.56,
+   "video_src": "IMG_1051",
+   "video_in": 48.56,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 13.8,
+   "telop_index": 1
+  },
+  {
+   "segment": "S6",
+   "speaker": "A",
+   "out_start": 14.6667,
+   "duration": 1.0333,
+   "audio_src": "IMG_1051",
+   "audio_in": 49.64,
+   "video_src": "IMG_1051",
+   "video_in": 49.64,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 13.8,
+   "telop_index": 2
+  },
+  {
+   "segment": "S6",
+   "speaker": "A",
+   "out_start": 15.7,
+   "duration": 1.5333,
+   "audio_src": "IMG_1051",
+   "audio_in": 50.68,
+   "video_src": "IMG_1051",
+   "video_in": 50.68,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 13.8,
+   "telop_index": 3
+  },
+  {
+   "segment": "S6",
+   "speaker": "A",
+   "out_start": 17.2333,
+   "duration": 1.8667,
+   "audio_src": "IMG_1051",
+   "audio_in": 52.92,
+   "video_src": "IMG_1051",
+   "video_in": 52.92,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 13.8,
+   "telop_index": 4
+  },
+  {
+   "segment": "S7",
+   "speaker": "I",
+   "out_start": 19.1,
+   "duration": 1.3333,
+   "audio_src": "IMG_1051",
+   "audio_in": 56.2,
+   "video_src": "IMG_1051",
+   "video_in": 56.2,
+   "zoom": null,
+   "gain_db": 1.0,
+   "telop_index": 0
+  },
+  {
+   "segment": "S8",
+   "speaker": "A",
+   "out_start": 20.4333,
+   "duration": 1.2,
+   "audio_src": "IMG_1051",
+   "audio_in": 57.95,
+   "video_src": "IMG_1052",
+   "video_in": 0.3,
+   "zoom": null,
+   "gain_db": 11.5,
+   "telop_index": 0
+  },
+  {
+   "segment": "S8",
+   "speaker": "A",
+   "out_start": 21.6333,
+   "duration": 0.1333,
+   "audio_src": "IMG_1051",
+   "audio_in": 59.44,
+   "video_src": "IMG_1052",
+   "video_in": 1.5,
+   "zoom": null,
+   "gain_db": 11.5,
+   "telop_index": 1
+  },
+  {
+   "segment": "S8",
+   "speaker": "A",
+   "out_start": 21.7667,
+   "duration": 1.3,
+   "audio_src": "IMG_1051",
+   "audio_in": 59.78,
+   "video_src": "IMG_1052",
+   "video_in": 1.6333,
+   "zoom": null,
+   "gain_db": 11.5,
+   "telop_index": 1
+  },
+  {
+   "segment": "S8",
+   "speaker": "A",
+   "out_start": 23.0667,
+   "duration": 1.5667,
+   "audio_src": "IMG_1051",
+   "audio_in": 61.08,
+   "video_src": "IMG_1052",
+   "video_in": 2.9333,
+   "zoom": null,
+   "gain_db": 11.5,
+   "telop_index": 2
+  },
+  {
+   "segment": "S8",
+   "speaker": "A",
+   "out_start": 24.6333,
+   "duration": 1.5667,
+   "audio_src": "IMG_1051",
+   "audio_in": 62.64,
+   "video_src": "IMG_1052",
+   "video_in": 4.5,
+   "zoom": null,
+   "gain_db": 11.5,
+   "telop_index": 3
+  },
+  {
+   "segment": "S9",
+   "speaker": "I",
+   "out_start": 26.2,
+   "duration": 0.6,
+   "audio_src": "IMG_1051",
+   "audio_in": 64.7,
+   "video_src": "IMG_1051",
+   "video_in": 64.7,
+   "zoom": null,
+   "gain_db": 2.4,
+   "telop_index": 0
+  },
+  {
+   "segment": "S9",
+   "speaker": "I",
+   "out_start": 26.8,
+   "duration": 0.8,
+   "audio_src": "IMG_1051",
+   "audio_in": 65.3,
+   "video_src": "IMG_1051",
+   "video_in": 65.3,
+   "zoom": null,
+   "gain_db": 2.4,
+   "telop_index": 1
+  },
+  {
+   "segment": "S9",
+   "speaker": "I",
+   "out_start": 27.6,
+   "duration": 0.3,
+   "audio_src": "IMG_1051",
+   "audio_in": 66.1,
+   "video_src": "IMG_1051",
+   "video_in": 66.1,
+   "zoom": null,
+   "gain_db": 2.4,
+   "telop_index": 2
+  },
+  {
+   "segment": "S9",
+   "speaker": "I",
+   "out_start": 27.9,
+   "duration": 0.9667,
+   "audio_src": "IMG_1051",
+   "audio_in": 67.0738,
+   "video_src": "IMG_1051",
+   "video_in": 67.0738,
+   "zoom": null,
+   "gain_db": 2.4,
+   "telop_index": 2
+  },
+  {
+   "segment": "S10",
+   "speaker": "A",
+   "out_start": 28.8667,
+   "duration": 1.2,
+   "audio_src": "IMG_1051",
+   "audio_in": 68.25,
+   "video_src": "IMG_1052",
+   "video_in": 20.5,
+   "zoom": null,
+   "gain_db": 13.0,
+   "telop_index": 0
+  },
+  {
+   "segment": "S10",
+   "speaker": "A",
+   "out_start": 30.0667,
+   "duration": 0.9667,
+   "audio_src": "IMG_1051",
+   "audio_in": 69.46,
+   "video_src": "IMG_1052",
+   "video_in": 21.7,
+   "zoom": null,
+   "gain_db": 13.0,
+   "telop_index": 1
+  },
+  {
+   "segment": "S10",
+   "speaker": "A",
+   "out_start": 31.0333,
+   "duration": 0.8667,
+   "audio_src": "IMG_1051",
+   "audio_in": 70.68,
+   "video_src": "IMG_1052",
+   "video_in": 22.6667,
+   "zoom": null,
+   "gain_db": 13.0,
+   "telop_index": 2
+  },
+  {
+   "segment": "S10",
+   "speaker": "A",
+   "out_start": 31.9,
+   "duration": 0.7333,
+   "audio_src": "IMG_1051",
+   "audio_in": 72.02,
+   "video_src": "IMG_1052",
+   "video_in": 23.5333,
+   "zoom": null,
+   "gain_db": 13.0,
+   "telop_index": 2
+  },
+  {
+   "segment": "S10",
+   "speaker": "A",
+   "out_start": 32.6333,
+   "duration": 1.5333,
+   "audio_src": "IMG_1051",
+   "audio_in": 72.76,
+   "video_src": "IMG_1052",
+   "video_in": 24.2667,
+   "zoom": null,
+   "gain_db": 13.0,
+   "telop_index": 3
+  },
+  {
+   "segment": "S11",
+   "speaker": "I",
+   "out_start": 34.1667,
+   "duration": 1.1667,
+   "audio_src": "IMG_1051",
+   "audio_in": 74.83,
+   "video_src": "IMG_1051",
+   "video_in": 74.83,
+   "zoom": null,
+   "gain_db": 3.0,
+   "telop_index": 0
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "out_start": 35.3333,
+   "duration": 1.0,
+   "audio_src": "IMG_1051",
+   "audio_in": 76.85,
+   "video_src": "IMG_1052",
+   "video_in": 36.0,
+   "zoom": null,
+   "gain_db": 12.8,
+   "telop_index": 0
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "out_start": 36.3333,
+   "duration": 0.8667,
+   "audio_src": "IMG_1051",
+   "audio_in": 77.84,
+   "video_src": "IMG_1052",
+   "video_in": 37.0,
+   "zoom": null,
+   "gain_db": 12.8,
+   "telop_index": 1
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "out_start": 37.2,
+   "duration": 1.5,
+   "audio_src": "IMG_1051",
+   "audio_in": 78.7,
+   "video_src": "IMG_1052",
+   "video_in": 37.8667,
+   "zoom": null,
+   "gain_db": 12.8,
+   "telop_index": 2
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "out_start": 38.7,
+   "duration": 0.4667,
+   "audio_src": "IMG_1051",
+   "audio_in": 80.2,
+   "video_src": "IMG_1052",
+   "video_in": 39.3667,
+   "zoom": null,
+   "gain_db": 12.8,
+   "telop_index": 3
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "out_start": 39.1667,
+   "duration": 1.1,
+   "audio_src": "IMG_1051",
+   "audio_in": 80.9393,
+   "video_src": "IMG_1052",
+   "video_in": 39.8333,
+   "zoom": null,
+   "gain_db": 12.8,
+   "telop_index": 3
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "out_start": 40.2667,
+   "duration": 1.0,
+   "audio_src": "IMG_1051",
+   "audio_in": 82.04,
+   "video_src": "IMG_1052",
+   "video_in": 40.9333,
+   "zoom": null,
+   "gain_db": 12.8,
+   "telop_index": 4
+  },
+  {
+   "segment": "S13",
+   "speaker": "I",
+   "out_start": 41.2667,
+   "duration": 1.5667,
+   "audio_src": "IMG_1051",
+   "audio_in": 97.1,
+   "video_src": "IMG_1051",
+   "video_in": 97.1,
+   "zoom": null,
+   "gain_db": 5.6,
+   "telop_index": 0
+  },
+  {
+   "segment": "S13",
+   "speaker": "I",
+   "out_start": 42.8333,
+   "duration": 0.8,
+   "audio_src": "IMG_1051",
+   "audio_in": 98.65,
+   "video_src": "IMG_1051",
+   "video_in": 98.65,
+   "zoom": null,
+   "gain_db": 5.6,
+   "telop_index": 1
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "out_start": 43.6333,
+   "duration": 1.2333,
+   "audio_src": "IMG_1051",
+   "audio_in": 99.88,
+   "video_src": "IMG_1051",
+   "video_in": 99.88,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 15.0,
+   "telop_index": 0
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "out_start": 44.8667,
+   "duration": 0.8333,
+   "audio_src": "IMG_1051",
+   "audio_in": 101.12,
+   "video_src": "IMG_1051",
+   "video_in": 101.12,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 15.0,
+   "telop_index": 1
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "out_start": 45.7,
+   "duration": 1.1667,
+   "audio_src": "IMG_1051",
+   "audio_in": 102.12,
+   "video_src": "IMG_1051",
+   "video_in": 102.12,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 15.0,
+   "telop_index": 2
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "out_start": 46.8667,
+   "duration": 1.5,
+   "audio_src": "IMG_1051",
+   "audio_in": 103.3,
+   "video_src": "IMG_1051",
+   "video_in": 103.3,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 15.0,
+   "telop_index": 3
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "out_start": 48.3667,
+   "duration": 0.8333,
+   "audio_src": "IMG_1051",
+   "audio_in": 104.98,
+   "video_src": "IMG_1051",
+   "video_in": 104.98,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 15.0,
+   "telop_index": 4
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "out_start": 49.2,
+   "duration": 0.8333,
+   "audio_src": "IMG_1051",
+   "audio_in": 105.82,
+   "video_src": "IMG_1051",
+   "video_in": 105.82,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 15.0,
+   "telop_index": 5
+  },
+  {
+   "segment": "S15",
+   "speaker": "I",
+   "out_start": 50.0333,
+   "duration": 1.1667,
+   "audio_src": "IMG_1051",
+   "audio_in": 107.78,
+   "video_src": "IMG_1051",
+   "video_in": 107.78,
+   "zoom": null,
+   "gain_db": 6.8,
+   "telop_index": 0
+  },
+  {
+   "segment": "S15",
+   "speaker": "I",
+   "out_start": 51.2,
+   "duration": 1.6333,
+   "audio_src": "IMG_1051",
+   "audio_in": 108.96,
+   "video_src": "IMG_1051",
+   "video_in": 108.96,
+   "zoom": null,
+   "gain_db": 6.8,
+   "telop_index": 1
+  },
+  {
+   "segment": "S15",
+   "speaker": "I",
+   "out_start": 52.8333,
+   "duration": 1.2,
+   "audio_src": "IMG_1051",
+   "audio_in": 110.6,
+   "video_src": "IMG_1051",
+   "video_in": 110.6,
+   "zoom": null,
+   "gain_db": 6.8,
+   "telop_index": 2
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "out_start": 54.0333,
+   "duration": 1.9667,
+   "audio_src": "IMG_1051",
+   "audio_in": 113.03,
+   "video_src": "IMG_1051",
+   "video_in": 113.03,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 12.8,
+   "telop_index": 0
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "out_start": 56.0,
+   "duration": 1.3333,
+   "audio_src": "IMG_1051",
+   "audio_in": 115.26,
+   "video_src": "IMG_1051",
+   "video_in": 115.26,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 12.8,
+   "telop_index": 1
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "out_start": 57.3333,
+   "duration": 0.8,
+   "audio_src": "IMG_1051",
+   "audio_in": 117.06,
+   "video_src": "IMG_1051",
+   "video_in": 117.06,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 12.8,
+   "telop_index": 2
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "out_start": 58.1333,
+   "duration": 1.3,
+   "audio_src": "IMG_1051",
+   "audio_in": 117.86,
+   "video_src": "IMG_1051",
+   "video_in": 117.86,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 12.8,
+   "telop_index": 3
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "out_start": 59.4333,
+   "duration": 1.1667,
+   "audio_src": "IMG_1051",
+   "audio_in": 120.64,
+   "video_src": "IMG_1051",
+   "video_in": 120.64,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 12.8,
+   "telop_index": 4
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "out_start": 60.6,
+   "duration": 0.8,
+   "audio_src": "IMG_1051",
+   "audio_in": 121.8,
+   "video_src": "IMG_1051",
+   "video_in": 121.8,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 12.8,
+   "telop_index": 5
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "out_start": 61.4,
+   "duration": 1.3333,
+   "audio_src": "IMG_1051",
+   "audio_in": 122.6,
+   "video_src": "IMG_1051",
+   "video_in": 122.6,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 12.8,
+   "telop_index": 6
+  },
+  {
+   "segment": "S17",
+   "speaker": "I",
+   "out_start": 62.7333,
+   "duration": 1.0333,
+   "audio_src": "IMG_1051",
+   "audio_in": 124.83,
+   "video_src": "IMG_1051",
+   "video_in": 124.83,
+   "zoom": null,
+   "gain_db": 5.7,
+   "telop_index": 0
+  },
+  {
+   "segment": "S17",
+   "speaker": "I",
+   "out_start": 63.7667,
+   "duration": 1.2333,
+   "audio_src": "IMG_1051",
+   "audio_in": 125.86,
+   "video_src": "IMG_1051",
+   "video_in": 125.86,
+   "zoom": null,
+   "gain_db": 5.7,
+   "telop_index": 1
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "out_start": 65.0,
+   "duration": 0.2667,
+   "audio_src": "IMG_1051",
+   "audio_in": 127.48,
+   "video_src": "IMG_1051",
+   "video_in": 127.48,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 13.0,
+   "telop_index": 0
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "out_start": 65.2667,
+   "duration": 1.1333,
+   "audio_src": "IMG_1051",
+   "audio_in": 128.38,
+   "video_src": "IMG_1051",
+   "video_in": 128.38,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 13.0,
+   "telop_index": 0
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "out_start": 66.4,
+   "duration": 0.3667,
+   "audio_src": "IMG_1051",
+   "audio_in": 129.52,
+   "video_src": "IMG_1051",
+   "video_in": 129.52,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 13.0,
+   "telop_index": 1
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "out_start": 66.7667,
+   "duration": 1.4667,
+   "audio_src": "IMG_1051",
+   "audio_in": 130.16,
+   "video_src": "IMG_1051",
+   "video_in": 130.16,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 13.0,
+   "telop_index": 1
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "out_start": 68.2333,
+   "duration": 2.3333,
+   "audio_src": "IMG_1051",
+   "audio_in": 131.62,
+   "video_src": "IMG_1051",
+   "video_in": 131.62,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 13.0,
+   "telop_index": 2
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "out_start": 70.5667,
+   "duration": 0.9,
+   "audio_src": "IMG_1051",
+   "audio_in": 133.96,
+   "video_src": "IMG_1051",
+   "video_in": 133.96,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 13.0,
+   "telop_index": 3
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "out_start": 71.4667,
+   "duration": 0.7667,
+   "audio_src": "IMG_1051",
+   "audio_in": 134.86,
+   "video_src": "IMG_1051",
+   "video_in": 134.86,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 13.0,
+   "telop_index": 4
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "out_start": 72.2333,
+   "duration": 0.7,
+   "audio_src": "IMG_1051",
+   "audio_in": 136.08,
+   "video_src": "IMG_1051",
+   "video_in": 136.08,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 13.0,
+   "telop_index": 5
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "out_start": 72.9333,
+   "duration": 0.7667,
+   "audio_src": "IMG_1051",
+   "audio_in": 137.2,
+   "video_src": "IMG_1051",
+   "video_in": 137.2,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 13.0,
+   "telop_index": 5
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "out_start": 73.7,
+   "duration": 1.2667,
+   "audio_src": "IMG_1051",
+   "audio_in": 137.96,
+   "video_src": "IMG_1051",
+   "video_in": 137.96,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 13.0,
+   "telop_index": 6
+  },
+  {
+   "segment": "S19",
+   "speaker": "I",
+   "out_start": 74.9667,
+   "duration": 0.6,
+   "audio_src": "IMG_1051",
+   "audio_in": 139.27,
+   "video_src": "IMG_1051",
+   "video_in": 139.27,
+   "zoom": null,
+   "gain_db": 15.0,
+   "telop_index": 0
+  },
+  {
+   "segment": "S20",
+   "speaker": "I",
+   "out_start": 75.5667,
+   "duration": 0.9333,
+   "audio_src": "IMG_1051",
+   "audio_in": 140.83,
+   "video_src": "IMG_1051",
+   "video_in": 140.83,
+   "zoom": null,
+   "gain_db": 4.2,
+   "telop_index": 0
+  },
+  {
+   "segment": "S20",
+   "speaker": "I",
+   "out_start": 76.5,
+   "duration": 0.8,
+   "audio_src": "IMG_1051",
+   "audio_in": 141.75,
+   "video_src": "IMG_1051",
+   "video_in": 141.75,
+   "zoom": null,
+   "gain_db": 4.2,
+   "telop_index": 1
+  },
+  {
+   "segment": "S21",
+   "speaker": "A",
+   "out_start": 77.3,
+   "duration": 1.9333,
+   "audio_src": "IMG_1051",
+   "audio_in": 143.0,
+   "video_src": "IMG_1051",
+   "video_in": 143.0,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 13.5,
+   "telop_index": 0
+  },
+  {
+   "segment": "S21",
+   "speaker": "A",
+   "out_start": 79.2333,
+   "duration": 1.8667,
+   "audio_src": "IMG_1051",
+   "audio_in": 144.92,
+   "video_src": "IMG_1051",
+   "video_in": 144.92,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 13.5,
+   "telop_index": 1
+  },
+  {
+   "segment": "S21",
+   "speaker": "A",
+   "out_start": 81.1,
+   "duration": 1.8333,
+   "audio_src": "IMG_1051",
+   "audio_in": 146.78,
+   "video_src": "IMG_1051",
+   "video_in": 146.78,
+   "zoom": {
+    "scale": 1.3,
+    "center_x": 0.5,
+    "center_y": 0.33
+   },
+   "gain_db": 13.5,
+   "telop_index": 2
+  },
+  {
+   "segment": "S21",
+   "speaker": "A",
+   "out_start": 82.9333,
+   "duration": 1.3667,
+   "audio_src": "IMG_1051",
+   "audio_in": 148.62,
+   "video_src": "IMG_1051",
+   "video_in": 148.62,
+   "zoom": {
+    "scale": 1.45,
+    "center_x": 0.46,
+    "center_y": 0.27
+   },
+   "gain_db": 13.5,
+   "telop_index": 3
+  },
+  {
+   "segment": "S22",
+   "speaker": "I",
+   "out_start": 84.3,
+   "duration": 0.7333,
+   "audio_src": "IMG_1051",
+   "audio_in": 150.7,
+   "video_src": "IMG_1051",
+   "video_in": 150.7,
+   "zoom": null,
+   "gain_db": -0.6,
+   "telop_index": 0
+  },
+  {
+   "segment": "S23",
+   "speaker": "A",
+   "out_start": 85.0333,
+   "duration": 0.8333,
+   "audio_src": "IMG_1051",
+   "audio_in": 151.58,
+   "video_src": "IMG_1051",
+   "video_in": 151.58,
+   "zoom": {
+    "scale": 1.4,
+    "center_x": 0.56,
+    "center_y": 0.3
+   },
+   "gain_db": 12.5,
+   "telop_index": 0
+  }
+ ],
+ "logo": [
+  {
+   "start": 0.0,
+   "end": 1.333
+  },
+  {
+   "start": 19.1,
+   "end": 20.433
+  }
+ ],
+ "logo_style": "アニメーションなし。幅960px相当、中心y=880px",
+ "telop_style": {
+  "font": "アドゴシック(Bold系)",
+  "size_px_at_1080w": 66,
+  "center_y_px": 900,
+  "max_chars": 15,
+  "I_interviewer": {
+   "color": "#FFFFFF",
+   "outline": "#000000"
+  },
+  "A_interviewee": {
+   "color": "#C8A8FF (ラベンダー・シューズのモーブ色に合わせた)",
+   "outline": "#331C46"
+  }
+ },
+ "telops": [
+  {
+   "segment": "S1",
+   "speaker": "I",
+   "text": "年齢とご職業を教えてください！",
+   "start": 1.333,
+   "end": 3.233
+  },
+  {
+   "segment": "S2",
+   "speaker": "A",
+   "text": "35歳で会社員やってます",
+   "start": 3.233,
+   "end": 5.333
+  },
+  {
+   "segment": "S3",
+   "speaker": "I",
+   "text": "ランニング歴は",
+   "start": 5.333,
+   "end": 6.033
+  },
+  {
+   "segment": "S3",
+   "speaker": "I",
+   "text": "どれぐらいですか？",
+   "start": 6.033,
+   "end": 6.867
+  },
+  {
+   "segment": "S4",
+   "speaker": "A",
+   "text": "ランニング歴は",
+   "start": 6.867,
+   "end": 7.933
+  },
+  {
+   "segment": "S4",
+   "speaker": "A",
+   "text": "10年ぐらいですね",
+   "start": 7.933,
+   "end": 9.267
+  },
+  {
+   "segment": "S5",
+   "speaker": "I",
+   "text": "普段どれぐらい走られてますか？",
+   "start": 9.267,
+   "end": 11.133
+  },
+  {
+   "segment": "S6",
+   "speaker": "A",
+   "text": "普段は大体10キロから",
+   "start": 11.133,
+   "end": 13.6
+  },
+  {
+   "segment": "S6",
+   "speaker": "A",
+   "text": "12キロぐらいを",
+   "start": 13.6,
+   "end": 14.667
+  },
+  {
+   "segment": "S6",
+   "speaker": "A",
+   "text": "ジョギングしてて",
+   "start": 14.667,
+   "end": 15.7
+  },
+  {
+   "segment": "S6",
+   "speaker": "A",
+   "text": "月間300キロぐらい",
+   "start": 15.7,
+   "end": 17.233
+  },
+  {
+   "segment": "S6",
+   "speaker": "A",
+   "text": "走れるように目標にしてます",
+   "start": 17.233,
+   "end": 19.1
+  },
+  {
+   "segment": "S8",
+   "speaker": "A",
+   "text": "ランシューは今日は",
+   "start": 20.433,
+   "end": 21.633
+  },
+  {
+   "segment": "S8",
+   "speaker": "A",
+   "text": "アディダスとサティスファイ",
+   "start": 21.633,
+   "end": 23.067
+  },
+  {
+   "segment": "S8",
+   "speaker": "A",
+   "text": "というブランドのコラボの",
+   "start": 23.067,
+   "end": 24.633
+  },
+  {
+   "segment": "S8",
+   "speaker": "A",
+   "text": "アディオスプロ4を履いてます",
+   "start": 24.633,
+   "end": 26.2
+  },
+  {
+   "segment": "S9",
+   "speaker": "I",
+   "text": "色がめっちゃ珍しいと",
+   "start": 26.2,
+   "end": 26.8
+  },
+  {
+   "segment": "S9",
+   "speaker": "I",
+   "text": "思うんですけど",
+   "start": 26.8,
+   "end": 27.6
+  },
+  {
+   "segment": "S9",
+   "speaker": "I",
+   "text": "どうやって見つけたんですか？",
+   "start": 27.6,
+   "end": 28.867
+  },
+  {
+   "segment": "S10",
+   "speaker": "A",
+   "text": "これは元々サティスファイ",
+   "start": 28.867,
+   "end": 30.067
+  },
+  {
+   "segment": "S10",
+   "speaker": "A",
+   "text": "というブランドが好きで",
+   "start": 30.067,
+   "end": 31.033
+  },
+  {
+   "segment": "S10",
+   "speaker": "A",
+   "text": "色々とネットを見てたら",
+   "start": 31.033,
+   "end": 32.633
+  },
+  {
+   "segment": "S10",
+   "speaker": "A",
+   "text": "出てたので買いました",
+   "start": 32.633,
+   "end": 34.167
+  },
+  {
+   "segment": "S11",
+   "speaker": "I",
+   "text": "履き心地はどうですか？",
+   "start": 34.167,
+   "end": 35.333
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "text": "やっぱりアディオスプロ4で",
+   "start": 35.333,
+   "end": 36.333
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "text": "カーボン入りなんで",
+   "start": 36.333,
+   "end": 37.2
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "text": "すごい機能性は良くて",
+   "start": 37.2,
+   "end": 38.7
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "text": "今日みたいなインターバルには",
+   "start": 38.7,
+   "end": 40.267
+  },
+  {
+   "segment": "S12",
+   "speaker": "A",
+   "text": "向いていると思います",
+   "start": 40.267,
+   "end": 41.267
+  },
+  {
+   "segment": "S13",
+   "speaker": "I",
+   "text": "ランニングを始めたきっかけが",
+   "start": 41.267,
+   "end": 42.833
+  },
+  {
+   "segment": "S13",
+   "speaker": "I",
+   "text": "あれば教えてください",
+   "start": 42.833,
+   "end": 43.633
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "text": "最初はダイエット",
+   "start": 43.633,
+   "end": 44.867
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "text": "だったんですけど",
+   "start": 44.867,
+   "end": 45.7
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "text": "やっぱり走るにつれて",
+   "start": 45.7,
+   "end": 46.867
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "text": "タイムが伸びてきて",
+   "start": 46.867,
+   "end": 48.367
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "text": "どんどんハマっていった",
+   "start": 48.367,
+   "end": 49.2
+  },
+  {
+   "segment": "S14",
+   "speaker": "A",
+   "text": "感じですね",
+   "start": 49.2,
+   "end": 50.033
+  },
+  {
+   "segment": "S15",
+   "speaker": "I",
+   "text": "最初ダイエットからの",
+   "start": 50.033,
+   "end": 51.2
+  },
+  {
+   "segment": "S15",
+   "speaker": "I",
+   "text": "10年続けているって",
+   "start": 51.2,
+   "end": 52.833
+  },
+  {
+   "segment": "S15",
+   "speaker": "I",
+   "text": "何か秘訣ありますか？",
+   "start": 52.833,
+   "end": 54.033
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "text": "やっぱりやり続けたら",
+   "start": 54.033,
+   "end": 56.0
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "text": "もう習慣になって",
+   "start": 56.0,
+   "end": 57.333
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "text": "やらなくなったら",
+   "start": 57.333,
+   "end": 58.133
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "text": "すごい気持ち悪くなるんで",
+   "start": 58.133,
+   "end": 59.433
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "text": "癖になるまでやり続ける",
+   "start": 59.433,
+   "end": 60.6
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "text": "っていうのが",
+   "start": 60.6,
+   "end": 61.4
+  },
+  {
+   "segment": "S16",
+   "speaker": "A",
+   "text": "大事かなと思います",
+   "start": 61.4,
+   "end": 62.733
+  },
+  {
+   "segment": "S17",
+   "speaker": "I",
+   "text": "今何ていうチームで",
+   "start": 62.733,
+   "end": 63.767
+  },
+  {
+   "segment": "S17",
+   "speaker": "I",
+   "text": "やってらっしゃるんですか？",
+   "start": 63.767,
+   "end": 65.0
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "text": "今はヘルチューズデイクラブ",
+   "start": 65.0,
+   "end": 66.4
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "text": "っていう毎週火曜日の",
+   "start": 66.4,
+   "end": 68.233
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "text": "朝6時15分に集まって",
+   "start": 68.233,
+   "end": 70.567
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "text": "みんなでインターバルを",
+   "start": 70.567,
+   "end": 71.467
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "text": "するっていう",
+   "start": 71.467,
+   "end": 72.233
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "text": "ちょっと尖ったコンセプトの",
+   "start": 72.233,
+   "end": 73.7
+  },
+  {
+   "segment": "S18",
+   "speaker": "A",
+   "text": "チームをやらせてもらってます",
+   "start": 73.7,
+   "end": 74.967
+  },
+  {
+   "segment": "S19",
+   "speaker": "I",
+   "text": "尖ってます（笑）",
+   "start": 74.967,
+   "end": 75.567
+  },
+  {
+   "segment": "S20",
+   "speaker": "I",
+   "text": "今後の目標があれば",
+   "start": 75.567,
+   "end": 76.5
+  },
+  {
+   "segment": "S20",
+   "speaker": "I",
+   "text": "教えてください",
+   "start": 76.5,
+   "end": 77.3
+  },
+  {
+   "segment": "S21",
+   "speaker": "A",
+   "text": "大阪マラソンに出るので",
+   "start": 77.3,
+   "end": 79.233
+  },
+  {
+   "segment": "S21",
+   "speaker": "A",
+   "text": "そこでPB更新で",
+   "start": 79.233,
+   "end": 81.1
+  },
+  {
+   "segment": "S21",
+   "speaker": "A",
+   "text": "2時間45分くらいまで",
+   "start": 81.1,
+   "end": 82.933
+  },
+  {
+   "segment": "S21",
+   "speaker": "A",
+   "text": "行けたらいいなって思ってます",
+   "start": 82.933,
+   "end": 84.3
+  },
+  {
+   "segment": "S22",
+   "speaker": "I",
+   "text": "応援してます！",
+   "start": 84.3,
+   "end": 85.033
+  },
+  {
+   "segment": "S23",
+   "speaker": "A",
+   "text": "ありがとうございます！",
+   "start": 85.033,
+   "end": 85.867
+  }
+ ],
+ "shoe_label": {
+  "style": "白80%不透明の四角に濃いグレー(#3C3C3C)の太字, 中心y=1290px",
+  "items": [
+   {
+    "text": "ADIDAS × SATISFY\nAdios Pro 4",
+    "start": 20.433,
+    "end": 26.2
+   },
+   {
+    "text": "ADIDAS × SATISFY\nAdios Pro 4",
+    "start": 28.867,
+    "end": 34.167
+   }
+  ]
+ }
+}
