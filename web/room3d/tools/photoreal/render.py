@@ -27,7 +27,7 @@ def wood():
     mp.inputs['Scale'].default_value=(1.5,40,40)
     nz=N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=4; nz.inputs['Detail'].default_value=8
     L.new(mp.outputs['Vector'],nz.inputs['Vector'])
-    mix=N.new('ShaderNodeMix'); mix.data_type='RGBA'; mix.blend_type='MULTIPLY'; mix.inputs['Factor'].default_value=0.18
+    mix=N.new('ShaderNodeMix'); mix.data_type='RGBA'; mix.blend_type='MULTIPLY'; mix.inputs['Factor'].default_value=0.32
     L.new(br.outputs['Color'],mix.inputs[6]); 
     ramp=N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color=(0.75,0.72,0.70,1); ramp.color_ramp.elements[1].color=(1,1,1,1)
     L.new(nz.outputs['Fac'],ramp.inputs['Fac']); L.new(ramp.outputs['Color'],mix.inputs[7])
@@ -80,6 +80,7 @@ for ob in bpy.data.objects:
                     b.inputs['Sheen Tint'].default_value=(0.9,0.85,0.9,1); b.inputs['Roughness'].default_value=0.9
                 if 'rug' in n: b.inputs['Roughness'].default_value=1.0; b.inputs['Sheen Weight'].default_value=0.6
 
+exec(open('realism.py').read())
 # --- 窓のサッシ（アルミ枠）とバルコニーの手すり壁 ---
 ALU,_=principled('alu',srgb((185,182,176)),0.35,**{'Metallic':0.6})
 def box(x0,y0,x1,y1,z0,z1,mat):
