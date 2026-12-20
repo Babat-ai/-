@@ -48,10 +48,11 @@ const OUTLETS = [[500, 0], [0, 2550], [650, ROW_S], [3300, yN], [3600, 0], [3850
 // ---- 家具配置（2ページ目・たたき台） [x中心, y中心, 幅, 奥行, 回転°, 名前, 形] ----
 const FUR = [
   [1800, 200, 1800, 400, 0, 'テレビ台 W1800', 'r'],
-  [1565, 1775, 2430, 1850, 0, 'カウチソファ W2430', 'couch'],
+  [1550, 2245, 1500, 950, 0, '2Pソファ W1500', 'sofa'],
+  [475, 2245, 650, 950, 0, 'オットマン', 'sofa0'],
   [1000, 1250, 1000, 500, 0, 'ローテーブル', 'r'],
   [3050, 1500, 600, 450, 90, 'サイドテーブル', 'r'],
-  [330, 330, 450, 450, 0, 'モンステラ', 'c'], [200, 2550, 250, 250, 0, 'ランプ', 'c'],
+  [330, 330, 450, 450, 0, 'モンステラ', 'c'], [2450, 2550, 250, 250, 0, 'ランプ', 'c'],
   [3700, 600, 380, 380, 0, 'スツール', 'c'], [3700, 1200, 380, 380, 0, '', 'c'],
   [NAN.x1 - 1000, yN2 - 710, 2000, 1420, 0, 'ダブルベッド 1420×2000', 'r'],
   [2425, yN - 225, 1000, 450, 0, '大理石調テーブル', 'r'],
@@ -148,6 +149,10 @@ function furniture(){
       const dp = 940, cw = 930, e = w / 2 - cw;
       s = `<polygon class="fur" points="${[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[e,d/2],[e,d/2-dp],[-w/2,d/2-dp]].map(p => p.join(',')).join(' ')}"/><line class="fur2" x1="${-w/2}" y1="${-d/2 + 230}" x2="${w/2}" y2="${-d/2 + 230}"/>`;
       s = s.replace(/(-?\d+(\.\d+)?),(-?\d+(\.\d+)?)/g, (m, a, _, b) => `${a},${b}`);
+    } else if (shape === 'sofa'){
+      s = `<rect class="fur" x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" rx="40"/><line class="fur2" x1="${-w/2}" y1="${-d/2 + 220}" x2="${w/2}" y2="${-d/2 + 220}"/>`;
+    } else if (shape === 'sofa0'){
+      s = `<rect class="fur" x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" rx="40"/>`;
     } else if (shape === 'c') s = `<circle class="fur" r="${w / 2}"/>`;
     else s = `<rect class="fur" x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" rx="20"/>`;
     // カウチ：背もたれ（北）を上に。SVGはY下向きなので、ローカル座標のyは「南向き」
@@ -175,15 +180,15 @@ svg text{font-family:"IPAGothic",sans-serif;text-anchor:middle;dominant-baseline
 .legend{font-size:3mm;color:#444;display:flex;gap:8mm;align-items:center}.legend i{display:inline-block;width:8mm;height:2.2mm;margin-right:1.5mm;vertical-align:middle}`;
 const scaleBar = `<g transform="translate(${sx(-2400)},${sy(-1350)})" class="dim">` + [0, 1, 2, 3].map(i => `<rect x="${i * 1000}" y="0" width="1000" height="110" fill="${i % 2 ? '#fff' : '#222'}" stroke="#222" stroke-width="12"/><text x="${(i + 1) * 1000}" y="-110">${i + 1}m</text>`).join('') + `<text x="0" y="-110">0</text></g>`;
 const page = (title, note, body) => `<section class="pg"><header><div><h1>${title}</h1><p>${note}</p></div>
-<table><tr><th>縮尺</th><td>1/50（A3）</td></tr><tr><th>作成日</th><td>2026年12月15日</td></tr><tr><th>単位</th><td>mm（内法）</td></tr><tr><th>天井高</th><td>2,450（納戸で実測）</td></tr></table></header>
+<table><tr><th>縮尺</th><td>1/50（A3）</td></tr><tr><th>作成日</th><td>2026年12月20日</td></tr><tr><th>単位</th><td>mm（内法）</td></tr><tr><th>天井高</th><td>2,450（納戸で実測）</td></tr></table></header>
 <div class="legend"><span><i style="background:#262626"></i>実測した壁</span><span><i style="background:#9a9a9a"></i>推定の壁</span><span><i style="border-top:.5mm dashed #666;height:0"></i>吊戸棚</span><span><i style="background:#d9662b;width:2.2mm;border-radius:50%"></i>コンセント（位置は概略）</span></div>
 <svg width="${VW / SCALE}mm" height="${VH / SCALE}mm" viewBox="0 0 ${VW} ${VH}">${body}${scaleBar}</svg></section>`;
 const note1 = '手書きの実測寸法から作成。寸法は部屋の内法（壁の内側）。窓の壁は全長2,750・窓1,940・北側425で、南側は残りの385としています（実測メモの500とは115mmずれ）。WC・SC・玄関・PS・浴室の東西とバルコニーは未実測のため推定（グレー）。';
-const note2 = '実測した間取りに、手持ちの家具を実寸で置いた配置のたたき台です。LDKの奥行が2,750のため、カウチ（奥行1,850）とテレビ台（奥行400）の間は約450になります。';
+const note2 = '実測した間取りに、手持ちの家具を実寸で置いた配置のたたき台です。LDKの奥行が2,750のため、2Pソファ（W1,500・奥行950）とオットマン（W650）を北の壁沿いに置き、テレビ台（奥行400）との間は約1,370あります。';
 const base = rooms(true) + fixtures() + walls() + outlets();
 const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>新居 平面図（実測）</title><style>${css}</style></head><body>
 ${page('新居 平面図（実測寸法）', note1, base + dims())}
-${page('新居 平面図（家具配置のたたき台）', note2, rooms(true, true) + fixtures() + walls() + furniture() + dimV([0, LDK_D], -2400) + dimH([0, 3960], -600))}
+${page('新居 平面図（家具配置のたたき台）', note2, rooms(true, true) + fixtures() + walls() + furniture() + dimV([0, LDK_D], -2400) + dimH([0, 3960], -600) + dimV([400, 1770], 2650, false, ['通路 1,370']) + dimH([150, 800, 2300], 3150, false, ['650', 'W1,500']))}
 </body></html>`;
 fs.writeFileSync(OUT.replace(/\.pdf$/, '.html'), html);
 (async () => {
