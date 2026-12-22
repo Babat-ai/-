@@ -64,7 +64,8 @@ for ob in bpy.data.objects:
         if mat and mat.use_nodes:
             b=mat.node_tree.nodes.get('Principled BSDF'); col=b.inputs['Base Color'].default_value
             dims=ob.dimensions
-            if dims.z<1e-4 and len(ob.data.vertices)==4:   # 天井（下向きの水平な板）。壁に貼った薄い板（クロス）は除く
+            zs=[(ob.matrix_world@mathutils.Vector(c)).z for c in ob.bound_box]
+            if max(zs)-min(zs)<1e-3 and len(ob.data.vertices)==4:   # 天井（水平な板）。壁に貼った薄い板（クロス）は高さがあるので除く
                 ob.data.materials.clear(); ob.data.materials.append(CEIL); ceilings.append(ob); continue
             has_tex=any(nd.type=='TEX_IMAGE' for nd in mat.node_tree.nodes)
             if has_tex:                                   # 木目の扉・タイル調クロスなど：絵はそのまま、少しつやを抑える
@@ -156,6 +157,6 @@ for v in VIEWS:
     cam.location=(a[0],a[1],p[2]); dv=mathutils.Vector((b2[0]-a[0],b2[1]-a[1],t[2]-p[2]))
     cam.rotation_euler=dv.to_track_quat('-Z','Y').to_euler(); cd.lens=lens; cd.clip_start=0.05; cd.clip_end=100
     for c in ceilings+CEIL_FURN: c.hide_render=(v=='over')
-    sc.view_settings.exposure=0.0 if v!='over' else -0.4
+    sc.view_settings.exposure=0.0 if v!='over' else -1.1
     sc.render.filepath=f'{OUT}_{v}.jpg'; bpy.ops.render.render(write_still=True)
     print('done',v)
