@@ -185,6 +185,8 @@ const CAT = {
   rugwave:{n:'ラグ(グレー・ウェーブ柄)',k:'rug',w:190,d:133,h:1,c:0xffffff,tex:'wave'},
   rug:{n:'ラグ',k:'rug',w:200,d:140,h:1,c:0xc9b7a0},
   gchair:{n:'デスクチェア(メッシュ)',k:'gchair',w:67,d:67,h:130,c:0xdadad8},
+  ldeskR:{n:'L字昇降デスク(右L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:1},
+  ldeskL:{n:'L字昇降デスク(左L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:-1},
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
   side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
@@ -196,7 +198,7 @@ const SAMPLE = () => [
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'low', ...xy(1150, 1200), rot:0},
   {k:'stool', ...xy(3700, 600), rot:90}, {k:'stool', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
-  {k:'side', ...xy(3050, 1500), rot:-90}, {k:'marble', ...xy(2425, yN - 225), rot:0}, {k:'gchair', ...xy(2425, yN - 820), rot:180},
+  {k:'side', ...xy(3050, 1500), rot:-90}, {k:'ldeskR', ...xy(1265, yN - 400), rot:0}, {k:'ldeskL', ...xy(2565, yN - 400), rot:0}, {k:'gchair', ...xy(1090, yN - 900), rot:180},
   {k:'fridge', ...xy(K.wall - 330, 330), rot:-90}, {k:'counter', ...xy(K.wall - 245, 1240), rot:-90}, {k:'washer', ...xy(10360, UB.d - 320), rot:180},
 ].map((o, i) => ({id:i+1, w:CAT[o.k].w, d:CAT[o.k].d, h:CAT[o.k].h, ...o}));
 function xy(x, y){ const [a, b] = P(x, y); return {x:a, z:b}; }
@@ -604,6 +606,21 @@ function build(it){
       B(hw - 0.06, 0.008, 0.006, hw / 2, y + fh - 0.02, d / 2 + 0.002, kick);
       y += fh;
     }
+  } else if (def.k === 'ldesk'){
+    // L字の電動昇降デスク：天板＝幅1300×奥行550＋片側350幅だけ奥行800。脚はT字の2本（足の長さ600）
+    const sd = def.side, top = new THREE.MeshStandardMaterial({color:def.c, roughness:0.6}), steel = new THREE.MeshStandardMaterial({color:0x151516, roughness:0.45, metalness:0.5});
+    const t = 0.025, md = 0.55, rw = 0.35, zb = -d / 2, zm = zb + md / 2;
+    B(w, t, md, 0, h - t / 2, zm, top);                                          // 奥行550の天板
+    B(rw, t, d - md, sd * (w / 2 - rw / 2), h - t / 2, zb + md + (d - md) / 2, top);  // L字の出っ張り
+    const lx = 0.5;
+    for (const x of [-lx, lx]){
+      B(0.07, h - t - 0.03, 0.05, x, (h - t - 0.03) / 2 + 0.015, zm, steel);        // 柱
+      B(0.06, 0.03, 0.6, x, 0.015, zm, steel);                                     // 足
+      B(0.06, 0.03, 0.5, x, h - t - 0.015, zm, steel);                             // 天板受け
+    }
+    B(2 * lx, 0.04, 0.05, 0, h - t - 0.035, zm, steel);                            // 横の梁
+    B(0.04, 0.02, d - md + 0.2, sd * (w / 2 - rw / 2), h - t - 0.01, zb + md + (d - md) / 2 - 0.1, steel); // 出っ張りの支え
+    B(0.14, 0.025, 0.05, -sd * 0.35, h - t - 0.02, zb + md - 0.03, steel);           // 昇降スイッチ
   } else if (def.k === 'rug'){
     const rm = def.tex === 'wave' ? new THREE.MeshStandardMaterial({map:waveTex(), roughness:0.97}) : m;
     g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), rm, 0, 0.006, 0, false));
@@ -740,6 +757,16 @@ try { if (!localStorage.getItem('room3d-counter')){
     for (const it of items) if (it.k === 'fridge') Object.assign(it, xy(K.wall - 330, 330));
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-counter', '1');
+} } catch(e){}
+// 洋室の大理石調テーブルを、L字昇降デスク2台（右L・左L、出っ張りが内側）に入れ替える（1回だけ）
+try { if (!localStorage.getItem('room3d-ldesk')){
+  if (!items.some(i => i.k === 'ldeskR' || i.k === 'ldeskL')){
+    items = items.filter(i => i.k !== 'marble');
+    let id = Math.max(0, ...items.map(i => i.id));
+    for (const [k, x] of [['ldeskR', 1265], ['ldeskL', 2565]]) items.push({id:++id, k, w:130, d:80, h:72, rot:0, ...xy(x, yN - 400)});
+    for (const it of items) if (it.k === 'gchair') Object.assign(it, xy(1090, yN - 900));
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-ldesk', '1');
 } } catch(e){}
 // ローテーブルをラグの中央(1150, 1200)に寄せる（1回だけ）
 try { if (!localStorage.getItem('room3d-lowc')){
