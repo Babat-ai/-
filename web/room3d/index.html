@@ -181,6 +181,7 @@ const CAT = {
   shelf:{n:'本棚',k:'box',w:80,d:30,h:180,c:0xc4a682},
   fridge:{n:'冷蔵庫',k:'box',w:60,d:66,h:170,c:0xdfe3e6},
   washer:{n:'洗濯機',k:'box',w:60,d:60,h:100,c:0xf2f2f2},
+  rugwave:{n:'ラグ(グレー・ウェーブ柄)',k:'rug',w:190,d:133,h:1,c:0xffffff,tex:'wave'},
   rug:{n:'ラグ',k:'rug',w:200,d:140,h:1,c:0xc9b7a0},
   gchair:{n:'デスクチェア(メッシュ)',k:'gchair',w:67,d:67,h:130,c:0xdadad8},
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
@@ -190,7 +191,7 @@ const CAT = {
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const SAMPLE = () => [
-  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'rug', ...xy(1000, 1250), rot:0},
+  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'rugwave', ...xy(1150, 1200), rot:0},
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'low', ...xy(1000, 1250), rot:0},
   {k:'stool', ...xy(3700, 600), rot:90}, {k:'stool', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
@@ -586,7 +587,8 @@ function build(it){
       g.add(mesh(geo, fab, 0, L, 0));
     }
   } else if (def.k === 'rug'){
-    g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), m, 0, 0.006, 0, false));
+    const rm = def.tex === 'wave' ? new THREE.MeshStandardMaterial({map:waveTex(), roughness:0.97}) : m;
+    g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), rm, 0, 0.006, 0, false));
   } else if (def.k === 'plant'){
     g.add(mesh(new THREE.CylinderGeometry(w * 0.3, w * 0.24, 0.32, 20), std(0xe8e2d8), 0, 0.16, 0));
     const leaf = mesh(new THREE.SphereGeometry(w / 2, 20, 14), m, 0, 0.32 + (h - 0.32) / 2, 0);
@@ -606,6 +608,36 @@ function softBox(w, h, d, r){
     if (dl.lengthSq() > 0) dl.setLength(r); c.add(dl); p.setXYZ(i, c.x, c.y, c.z);
   }
   geo.computeVertexNormals(); return geo;
+}
+
+// ラグのウェーブ柄：薄いグレーの地に、波線2本で囲んだ葉の形を濃いグレーの筋で塗る
+let waveCache = null;
+function waveTex(){
+  if (waveCache) return waveCache;
+  const W = 1520, H = 1064, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = '#d9d9d7'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 160; i++){ const v = 195 + rnd() * 45 | 0; x.fillStyle = `rgba(${v},${v},${v - 2},.25)`; x.beginPath(); x.ellipse(rnd() * W, rnd() * H, 20 + rnd() * 120, 10 + rnd() * 50, rnd() * 3, 0, 7); x.fill(); }
+  const curve = (x0, A, ph, tilt) => y => x0 + A * Math.sin(y / H * Math.PI * 2.2 + ph) + tilt * y;
+  for (let k = 0; k < 9; k++){
+    const x0 = -60 + k * 190 + rnd() * 40, A = 45 + rnd() * 35, ph = rnd() * 6, tilt = (rnd() - 0.3) * 0.25;
+    const c1 = curve(x0, A, ph, tilt), c2 = curve(x0 + 20, A, ph + Math.PI, tilt);
+    x.save(); x.beginPath();
+    for (let y = 0; y <= H; y += 8) x.lineTo(c1(y), y);
+    for (let y = H; y >= 0; y -= 8) x.lineTo(c2(y), y);
+    x.closePath(); x.clip();
+    const v = 150 + rnd() * 40 | 0; x.fillStyle = `rgba(${v},${v},${v},.5)`; x.fillRect(0, 0, W, H);
+    for (let j = 0; j < 260; j++){ const sx0 = x0 - 120 + rnd() * 260, sy0 = rnd() * H, sv = 110 + rnd() * 120 | 0;
+      x.strokeStyle = `rgba(${sv},${sv},${sv},${0.15 + rnd() * 0.3})`; x.lineWidth = 1 + rnd() * 3;
+      x.beginPath(); x.moveTo(sx0, sy0); x.lineTo(sx0 + tilt * 120 + (rnd() - 0.5) * 20, sy0 + 60 + rnd() * 120); x.stroke(); }
+    x.restore();
+    for (const [cf, col, lw] of [[c1, 'rgba(120,120,120,.7)', 2.5], [c2, 'rgba(120,120,120,.7)', 2.5], [curve(x0 + 70, A * 0.9, ph + 0.6, tilt), 'rgba(250,250,248,.8)', 1.5]]){
+      x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); for (let y = 0; y <= H; y += 8) x.lineTo(cf(y), y); x.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (waveCache = t);
 }
 
 // 大理石の模様をキャンバスに描いてテクスチャにする（毎回同じ模様になるよう乱数を固定）
@@ -681,6 +713,15 @@ try { if (!localStorage.getItem('room3d-2p')){
     const lamp = items.find(i => i.k === 'lamp'); if (lamp) Object.assign(lamp, xy(2450, 2550));
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-2p', '1');
+} } catch(e){}
+// 仮のラグを、購入したウェーブ柄のラグ(190×133)に置き換える（1回だけ）
+try { if (!localStorage.getItem('room3d-rugwave')){
+  if (!items.some(i => i.k === 'rugwave')){
+    items = items.filter(i => i.k !== 'rug');
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k:'rugwave', w:190, d:133, h:1, rot:0, ...xy(1150, 1200)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-rugwave', '1');
 } } catch(e){}
 // 2Pソファ＋オットマンを、購入したモジュールソファ（W2000ベース＋コーナー背＋背クッション1）に置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-sbase')){
