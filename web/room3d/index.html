@@ -639,7 +639,7 @@ function build(it){
   } else if (def.k === 'lamp'){
     // フロアランプ：丸い台座、180cmの支柱と上向きの皿形ライト、読書用アーム、操作ボックス
     const k = h / 1.8, metal = new THREE.MeshStandardMaterial({color:def.c, roughness:0.3, metalness:0.6});
-    const glow = new THREE.MeshStandardMaterial({color:0xfff6e0, emissive:0xfff0d0, emissiveIntensity:0.6});
+    const glow = new THREE.MeshStandardMaterial({color:0xfff6e0, emissive:0xfff0d0, emissiveIntensity:1.6 * LIGHT.dim}); glow.userData.glow = 1.6;
     const C = (r1, r2, len, x, y, z, mt = metal) => g.add(mesh(new THREE.CylinderGeometry(r1, r2, len, 28), mt, x, y, z));
     const R = Math.min(w, d) / 2 * 0.92, px2 = 0.035;
     C(R, R, 0.012, 0, 0.006, 0, dark); C(R * 0.97, R, 0.022, 0, 0.023, 0);
@@ -654,6 +654,11 @@ function build(it){
     const hx = px2 + br + 0.26 * k;
     C(0.006, 0.006, 0.04, hx, ah + br + 0.01, 0);
     C(0.045, 0.05, 0.02, hx, ah + br - 0.015, 0); C(0.044, 0.044, 0.002, hx, ah + br - 0.026, 0, glow);
+    // 光：上の皿は天井を照らす間接光、読書用アームは手もとを照らす。どちらも「照明」スライダーで調光
+    for (const [x, y, mult, dist] of [[-px2, h + 0.12, 0.45, 4], [hx, ah + br - 0.08, 0.2, 2.2]]){
+      const l = new THREE.PointLight(0xffe6c4, 1, dist, 1.5); l.position.set(x, y, 0); l.userData.room = true; l.userData.mult = mult;
+      l.intensity = roomLampPower() * mult; g.add(l);
+    }
     B(0.1, 0.1 * k, 0.03, 0, 0.82 * k, 0.012, metal);
     for (const yy of [0.845, 0.795]){ const bt = mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.01, 16), dark, 0, yy * k, 0.03); bt.rotation.x = Math.PI / 2; g.add(bt); }
   } else if (def.k === 'couch'){
@@ -913,15 +918,36 @@ function softBox(w, h, d, r){
 // ===== 調光：昼／夜の切り替えと、照明（シーリングライト・鏡のLED）の明るさ 0〜100% =====
 const LIGHT = {night:false, dim:0.7};
 try { Object.assign(LIGHT, JSON.parse(localStorage.getItem('room3d-light')) || {}); } catch(e){}
+// 背景の空：昼は淡い青空、夜は濃紺の夜空に星と、遠くの街あかり
+const skyCache = {};
+function skyTex(night){
+  const key = night ? 'n' : 'd'; if (skyCache[key]) return skyCache[key];
+  const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); let seed = 3;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gr = x.createLinearGradient(0, 0, 0, H);
+  if (night){ gr.addColorStop(0, '#060a14'); gr.addColorStop(0.65, '#14203a'); gr.addColorStop(1, '#2a3550'); }
+  else { gr.addColorStop(0, '#bcd6ec'); gr.addColorStop(0.7, '#e3edf4'); gr.addColorStop(1, '#f3f0ea'); }
+  x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  if (night){
+    for (let i = 0; i < 260; i++){ x.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.7})`; x.beginPath(); x.arc(rnd() * W, rnd() * H * 0.6, 0.4 + rnd() * 1.1, 0, 7); x.fill(); }
+    for (let i = 0; i < 26; i++){   // 遠くの建物のシルエットと窓のあかり
+      const bw = 20 + rnd() * 60, bh = 20 + rnd() * 90, bx = rnd() * W; x.fillStyle = '#0a0f1a'; x.fillRect(bx, H - bh, bw, bh);
+      for (let k = 0; k < bw * bh / 120; k++) if (rnd() < 0.45){ x.fillStyle = `rgba(255,${200 + rnd() * 40 | 0},140,${0.5 + rnd() * 0.5})`; x.fillRect(bx + 3 + rnd() * (bw - 6), H - bh + 4 + rnd() * (bh - 8), 2, 2); }
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return (skyCache[key] = t);
+}
 // 部屋を照らす光の強さ：夜は照明だけが頼りなので強く、昼は日差しがあるので控えめ
 function roomLampPower(){ return (LIGHT.night ? 9 : 1.6) * LIGHT.dim; }
 function applyLight(){
   sun.intensity = LIGHT.night ? 0 : 1.6;
   hemi.intensity = LIGHT.night ? 0.06 + 0.75 * LIGHT.dim : 1.6;
   hemi.color.set(LIGHT.night ? 0xffe2bf : 0xffffff);     // 夜は電球色の光が回り込む
-  scene.background = LIGHT.night ? new THREE.Color(0x0d1320) : null;
+  scene.background = skyTex(LIGHT.night);
+  glassMat.color.set(LIGHT.night ? 0x1b2638 : 0x9fcbe6); glassMat.opacity = LIGHT.night ? 0.55 : 0.32;   // 窓ガラス：夜は外が暗く映る
   furnG.traverse(o => {
-    if (o.isLight && o.userData.room) o.intensity = roomLampPower();
+    if (o.isLight && o.userData.room) o.intensity = roomLampPower() * (o.userData.mult || 1);
     const m = o.material; if (!m) return;
     if (m.userData.glow) m.emissiveIntensity = m.userData.glow * LIGHT.dim;
     if (m.userData.halo) m.opacity = m.userData.halo * LIGHT.dim * (LIGHT.night ? 1.3 : 1);
