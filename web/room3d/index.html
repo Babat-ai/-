@@ -178,7 +178,7 @@ const CAT = {
   chair:{n:'椅子',k:'chair',w:45,d:50,h:80,c:0x8c6a4a},
   stool:{n:'カウンタースツール',k:'stool',w:38,d:38,h:65,c:0x6e5240},
   low:{n:'ローテーブル',k:'table',w:100,d:50,h:40,c:0xc9a27a},
-  tvslat:{n:'テレビ台(手持ち)＋65型TV',k:'tvslat',w:180,d:40,h:50,c:0x8c7257},
+  tvslat:{n:'テレビ台(手持ち)＋50型TV(壁付け)',k:'tvslat',w:180,d:40,h:50,c:0x8c7257},
   tv:{n:'テレビ台＋テレビ',k:'tv',w:150,d:40,h:45,c:0x5a4636},
   bedS:{n:'ベッド シングル',k:'bed',w:98,d:200,h:45,c:0xb9a389},
   bedSD:{n:'ベッド セミダブル',k:'bed',w:122,d:200,h:45,c:0xb9a389},
@@ -727,11 +727,11 @@ function build(it){
       const run = n * (sw + gap) - gap;
       for (let j = 0; j < n; j++) B(sw, bodyH - 0.012, 0.012, cx - run / 2 + sw / 2 + j * (sw + gap), legH + bodyH / 2, fz - 0.006, slat);
     }
-    // 65型テレビ（スタンドは中央）とサウンドバー
-    const tw = Math.min(1.45, w * 0.85), th = tw * 0.5625, ty = h + 0.08;
-    B(0.36, 0.012, 0.22, 0, h + 0.006, -0.06, black); B(0.08, 0.08, 0.04, 0, h + 0.05, -0.1, black);
-    B(tw, th, 0.03, 0, ty + th / 2, -0.1, black);
-    g.add(mesh(new THREE.PlaneGeometry(tw - 0.012, th - 0.012), new THREE.MeshStandardMaterial({color:0x050608, roughness:0.05, metalness:0.4}), 0, ty + th / 2, -0.084, false));
+    // 50型テレビを壁に掛ける（壁掛け金具で壁から約4cm）。画面の中心は床から約1.05m（ソファに座った目線の高さ）。下にサウンドバー
+    const tw = Math.min(1.11, w * 0.85), th = tw * 0.5625, ty = 1.05 - th / 2, tz = -d / 2 + 0.035;
+    B(0.4, 0.3, 0.02, 0, ty + th / 2, -d / 2 + 0.01, black);                    // 壁掛け金具
+    B(tw, th, 0.025, 0, ty + th / 2, tz, black);
+    g.add(mesh(new THREE.PlaneGeometry(tw - 0.012, th - 0.012), new THREE.MeshStandardMaterial({color:0x050608, roughness:0.05, metalness:0.4}), 0, ty + th / 2, tz + 0.0127, false));
     B(0.85, 0.065, 0.1, 0, h + 0.033, 0.08, std(0x2b2c2e));
   } else if (def.k === 'tv'){
     B(w, h, d, 0, h / 2, 0);
