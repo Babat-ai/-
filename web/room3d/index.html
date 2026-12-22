@@ -78,6 +78,7 @@ ul.list .num{white-space:nowrap;color:var(--sub)}
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
 {
 // ===== 1. 間取り（実測した寸法） =====
 // 寸法は mm で書き、P() で 3D の座標（m）に変える。北が画面の奥（-z）
@@ -190,6 +191,7 @@ const CAT = {
   ceil8:{n:'シーリングライト(ゴールド・8灯)',k:'ceil8',w:95,d:95,h:12,c:0xd6b26a,lift:233,ceil:true},
   rtable:{n:'丸テーブル(ガラス天板・引出し)',k:'rtable',w:70,d:70,h:45,c:0xf1ede4},
   vblind:{n:'縦型ブラインド(ダークブラウン)',k:'vblind',w:180,d:10,h:180,c:0x4b4541,lift:22,ceil:true},
+  mirror:{n:'スタンドミラー(アーチ・黒枠・LED)',k:'mirror',w:80,d:25,h:180,c:0x111111},
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
   side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
@@ -197,7 +199,7 @@ const CAT = {
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const SAMPLE = () => [
-  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
+  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'rtable', ...xy(1150, 1200), rot:180},
   {k:'stool', ...xy(3700, 600), rot:90}, {k:'stool', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
@@ -316,7 +318,7 @@ const blk = (x0, y0, x1, y1, lo, hi, mat) => {
 };
 let ceilH = 1;   // 壁を低くしているときは、天井の照明を隠す
 function buildWalls(H){
-  ceilH = H; if (typeof furnG !== 'undefined') furnG.children.forEach(o => { if (o.userData.ceil) o.visible = H > 2; });
+  ceilH = H; if (typeof furnG !== 'undefined') furnG.traverse(o => { if (o.userData.ceil) o.visible = H > 2; });
   wallG.clear();
   for (const [x0, y0, x1, y1, k] of W){
     const s = (lo, hi, m) => blk(x0, y0, x1, y1, lo, Math.min(hi, H), m);
@@ -735,6 +737,25 @@ function build(it){
       const wt = mesh(new THREE.BoxGeometry(sw - 0.01, 0.012, 0.006), std(0x3c3734), sx, L + 0.006, 0.005, false); wt.rotation.y = 0.35; g.add(wt);
     }
     g.userData.ceil = true; g.visible = ceilH > 2;
+  } else if (def.k === 'mirror'){
+    // アーチ型のスタンドミラー：黒い細い枠＋本物のように映る鏡面。壁に6°傾けて立てかけ、裏のLEDテープで壁をふんわり照らす
+    const a = THREE.MathUtils.degToRad(6), R = w / 2, fw = 0.018;
+    const arch = (r, hh) => { const sh = new THREE.Shape(); sh.moveTo(-r, 0); sh.lineTo(r, 0); sh.lineTo(r, hh - r); sh.absarc(0, hh - r, r, 0, Math.PI, false); sh.lineTo(-r, 0); return sh; };
+    const lean = new THREE.Group(); lean.position.set(0, 0, -d / 2 + 0.03 + h * Math.sin(a)); lean.rotation.x = -a; g.add(lean);
+    const frameSh = arch(R, h); frameSh.holes.push(new THREE.Path(arch(R - fw, h - fw).getPoints(64).map(p => new THREE.Vector2(p.x, p.y + fw / 2))));
+    const frame = mesh(new THREE.ExtrudeGeometry(frameSh, {depth:0.025, bevelEnabled:false, curveSegments:32}), new THREE.MeshStandardMaterial({color:def.c, roughness:0.4, metalness:0.4}), 0, 0, -0.02);
+    lean.add(frame);
+    const back = mesh(new THREE.ShapeGeometry(arch(R - 0.005, h - 0.005), 32), std(0x222222), 0, 0, -0.019); lean.add(back);
+    const glassGeo = new THREE.ShapeGeometry(arch(R - fw, h - fw), 32); glassGeo.translate(0, fw / 2, 0);
+    const mir = new Reflector(glassGeo, {textureWidth:512, textureHeight:1024, color:0xc9cccc, clipBias:0.003});
+    mir.position.z = 0.002; mir.name = 'mirrorGlass'; lean.add(mir);
+    // 壁に映るLEDの光（ぼかしたアーチ形の光を、壁の面に重ねる）
+    const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d');
+    x.filter = 'blur(22px)'; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(78, 470); x.lineTo(78, 140); x.arc(128, 140, 50, Math.PI, 0); x.lineTo(178, 470); x.closePath(); x.fill();
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(w * 2.6, h * 1.45), new THREE.MeshBasicMaterial({map:tex, color:0xfff1dc, transparent:true, opacity:0.85, blending:THREE.AdditiveBlending, depthWrite:false}));
+    halo.position.set(0, h * 0.58, -d / 2 + 0.004); halo.raycast = () => {}; halo.name = 'mirrorHalo';
+    halo.userData.ceil = true; halo.visible = ceilH > 2; g.add(halo);
   } else if (def.k === 'rug'){
     const rm = def.tex === 'wave' ? new THREE.MeshStandardMaterial({map:waveTex(), roughness:0.97}) : m;
     g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), rm, 0, 0.006, 0, false));
@@ -855,7 +876,7 @@ try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 // 初めて開いた人は最新のサンプル配置から始めるので、下の「1回だけの置き換え」は全部済んだことにする
 if (!Array.isArray(items)){
   items = SAMPLE();
-  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
+  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
 }
 // カウチソファを、2Pソファ＋オットマンに置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-2p')){
@@ -910,6 +931,14 @@ try { if (!localStorage.getItem('room3d-vblind')){
     items.push({id, k:'vblind', w:180, d:10, h:180, rot:90, ...xy(70, 1355)});
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-vblind', '1');
+} } catch(e){}
+// テレビ台の横の壁に、アーチ型のスタンドミラー(80×180)を立てかける（1回だけ）
+try { if (!localStorage.getItem('room3d-mirror')){
+  if (!items.some(i => i.k === 'mirror')){
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k:'mirror', w:80, d:25, h:180, rot:180, ...xy(3120, 125)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-mirror', '1');
 } } catch(e){}
 // ローテーブルをラグの中央(1150, 1200)に寄せる（1回だけ）
 try { if (!localStorage.getItem('room3d-lowc')){
