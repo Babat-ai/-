@@ -188,6 +188,7 @@ const CAT = {
   ldeskR:{n:'L字昇降デスク(右L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:1},
   ldeskL:{n:'L字昇降デスク(左L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:-1},
   ceil8:{n:'シーリングライト(ゴールド・8灯)',k:'ceil8',w:95,d:95,h:12,c:0xd6b26a,lift:233,ceil:true},
+  rtable:{n:'丸テーブル(ガラス天板・引出し)',k:'rtable',w:70,d:70,h:45,c:0xf1ede4},
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
   side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
@@ -196,7 +197,7 @@ const CAT = {
 };
 const SAMPLE = () => [
   {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
-  {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'low', ...xy(1150, 1200), rot:0},
+  {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'rtable', ...xy(1150, 1200), rot:180},
   {k:'stool', ...xy(3700, 600), rot:90}, {k:'stool', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
   {k:'side', ...xy(3050, 1500), rot:-90}, {k:'ldeskR', ...xy(1265, yN - 400), rot:0}, {k:'ldeskL', ...xy(2565, yN - 400), rot:0}, {k:'gchair', ...xy(1090, yN - 900), rot:180},
@@ -643,6 +644,30 @@ function build(it){
     }
     const pl = new THREE.PointLight(0xfff0dc, 1.6, 5, 1.6); pl.position.set(0, top - 0.2, 0); g.add(pl);
     g.userData.ceil = true; g.visible = ceilH > 2;
+  } else if (def.k === 'rtable'){
+    // 丸いセンターテーブル：ブロンズのガラス天板Ø70＋黒い縁、白い縦溝の引出し付きドラムØ50、黒い細い脚3本
+    const R = w / 2, black = new THREE.MeshStandardMaterial({color:0x151515, roughness:0.4, metalness:0.5});
+    const cream = new THREE.MeshStandardMaterial({color:def.c, roughness:0.55});
+    const glass = new THREE.MeshPhysicalMaterial({color:0xb27b5c, roughness:0.05, transparent:true, opacity:0.5, depthWrite:false});
+    const gt = mesh(new THREE.CylinderGeometry(R - 0.006, R - 0.006, 0.008, 64), glass, 0, h - 0.004, 0, false); g.add(gt);
+    const rim = mesh(new THREE.TorusGeometry(R - 0.004, 0.007, 8, 96), black, 0, h - 0.004, 0); rim.rotation.x = Math.PI / 2; g.add(rim);
+    // 縦溝のドラム：円柱の側面を波打たせる
+    const dr = 0.25, dh = 0.2, y0 = 0.07, geo = new THREE.CylinderGeometry(dr, dr, dh, 160, 1), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++){
+      const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); if (r < dr - 0.001) continue;
+      const a = Math.atan2(z, x), k = 1 - 0.02 * Math.abs(Math.sin(a * 40)) / dr * 0.25; p.setX(i, x * k); p.setZ(i, z * k);
+    }
+    geo.computeVertexNormals(); g.add(mesh(geo, cream, 0, y0 + dh / 2, 0));
+    g.add(mesh(new THREE.CylinderGeometry(dr + 0.004, dr + 0.004, 0.022, 64), cream, 0, y0 + dh + 0.011, 0));   // ドラムの天板
+    g.add(mesh(new THREE.CylinderGeometry(dr - 0.01, dr - 0.01, 0.004, 48), black, 0, y0 + dh * 0.5, 0, false)); // 引出しの境目
+    const ring = mesh(new THREE.TorusGeometry(0.018, 0.003, 8, 24), black, 0, y0 + dh * 0.35, dr + 0.004); g.add(ring);
+    g.add(mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.012, 12), black, 0, y0 + dh * 0.35 + 0.018, dr + 0.002, false));
+    // 脚：天板の縁から下へまっすぐ降りて、床で内側に曲がり、ドラムを支える
+    for (let i = 0; i < 3; i++){
+      const a = i * Math.PI * 2 / 3 + Math.PI / 6, c = Math.cos(a), s2 = Math.sin(a), P3 = (r, y) => new THREE.Vector3(c * r, y, s2 * r);
+      const curve = new THREE.CatmullRomCurve3([P3(R - 0.01, h - 0.01), P3(R - 0.025, 0.08), P3(R - 0.04, 0.012), P3(R - 0.1, 0.008), P3(dr - 0.06, 0.01), P3(dr - 0.06, y0)]);
+      g.add(mesh(new THREE.TubeGeometry(curve, 48, 0.0055, 8), black, 0, 0, 0));
+    }
   } else if (def.k === 'rug'){
     const rm = def.tex === 'wave' ? new THREE.MeshStandardMaterial({map:waveTex(), roughness:0.97}) : m;
     g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), rm, 0, 0.006, 0, false));
@@ -797,6 +822,15 @@ try { if (!localStorage.getItem('room3d-ceil8')){
     items.push({id, k:'ceil8', w:95, d:95, h:12, rot:0, ...xy(1980, 1375)});
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-ceil8', '1');
+} } catch(e){}
+// ラグの上のテーブルを、丸いガラステーブル(Ø70×H45)に入れ替える（1回だけ）
+try { if (!localStorage.getItem('room3d-rtable')){
+  if (!items.some(i => i.k === 'rtable')){
+    items = items.filter(i => i.k !== 'low');
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k:'rtable', w:70, d:70, h:45, rot:180, ...xy(1150, 1200)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-rtable', '1');
 } } catch(e){}
 // ローテーブルをラグの中央(1150, 1200)に寄せる（1回だけ）
 try { if (!localStorage.getItem('room3d-lowc')){
