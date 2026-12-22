@@ -194,6 +194,9 @@ const CAT = {
   rugrnd:{n:'丸ラグ(ダークグレー・Φ100)',k:'rug',w:100,d:100,h:1.5,c:0x3d3e40,tex:'round'},
   rug:{n:'ラグ',k:'rug',w:200,d:140,h:1,c:0xc9b7a0},
   gchair:{n:'デスクチェア(メッシュ)',k:'gchair',w:67,d:67,h:130,c:0xdadad8},
+  imac:{n:'iMac 24インチ(シルバー)+キーボード',k:'imac',w:55,d:15,h:46,c:0xd9dadc,lift:72},
+  monitor:{n:'モニター 27インチ(ブラック)+キーボード',k:'monitor',w:61,d:20,h:46,c:0x141415,lift:72},
+  gpc:{n:'ゲーミングPC(ブラック・ガラスパネル)',k:'gpc',w:23,d:45,h:48,c:0x111113},
   ldeskR:{n:'L字昇降デスク(右L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:1},
   ldeskL:{n:'L字昇降デスク(左L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:-1},
   track:{n:'ダクトレール+スポット2灯(ブラック・150cm)',k:'track',w:150,d:12,h:28,c:0x1d1d1e,lift:217,ceil:true},
@@ -217,7 +220,7 @@ const SAMPLE = () => [
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'rtable', ...xy(1150, 1200), rot:180},
   {k:'eggG', ...xy(3700, 600), rot:90}, {k:'eggD', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
-  {k:'side', ...xy(3050, 1500), rot:-90}, {k:'ldeskR', ...xy(1265, yN - 400), rot:0}, {k:'ldeskL', ...xy(2565, yN - 400), rot:0}, {k:'gchair', ...xy(1090, yN - 900), rot:180},
+  {k:'side', ...xy(3050, 1500), rot:-90}, {k:'ldeskR', ...xy(1265, yN - 400), rot:0}, {k:'ldeskL', ...xy(2565, yN - 400), rot:0}, {k:'imac', ...xy(1150, yN - 230), rot:0}, {k:'monitor', ...xy(2850, yN - 230), rot:0}, {k:'gpc', ...xy(3420, yN - 280), rot:0}, {k:'gchair', ...xy(1090, yN - 900), rot:180},
   {k:'fridge2', ...xy(K.wall - 300, 390), rot:-90}, {k:'counter', ...xy(K.wall - 245, 1240), rot:-90}, {k:'washer', ...xy(10360, UB.d - 320), rot:180},
 ].map((o, i) => ({id:i+1, w:CAT[o.k].w, d:CAT[o.k].d, h:CAT[o.k].h, ...o}));
 function xy(x, y){ const [a, b] = P(x, y); return {x:a, z:b}; }
@@ -791,6 +794,29 @@ function build(it){
       B(hw - 0.06, 0.008, 0.006, hw / 2, y + fh - 0.02, d / 2 + 0.002, kick);
       y += fh;
     }
+  } else if (def.k === 'imac' || def.k === 'monitor'){
+    // デスクの上の画面：iMac（薄い本体＋下のあご＋板の脚）か、27インチモニター（細いふち＋丸い脚）。手前にキーボードとマウス
+    const L = def.lift / 100, mac = def.k === 'imac', body = new THREE.MeshStandardMaterial({color:def.c, roughness:mac ? 0.3 : 0.5, metalness:mac ? 0.6 : 0.2});
+    const scr = new THREE.MeshStandardMaterial({color:0x000000, map:screenTex(mac), emissive:0xffffff, emissiveMap:screenTex(mac), emissiveIntensity:0.55});
+    const sw = w, sh = mac ? 0.36 : 0.36, chin = mac ? 0.08 : 0.012, y0 = L + (mac ? 0.1 : 0.11), zc = -d / 2 + 0.06;
+    B(sw, sh + chin, mac ? 0.012 : 0.02, 0, y0 + (sh + chin) / 2, zc, body);
+    g.add(mesh(new THREE.PlaneGeometry(sw - 0.02, sh - 0.02), scr, 0, y0 + chin + sh / 2, zc + (mac ? 0.0062 : 0.0102), false));
+    if (mac){ const st = mesh(new THREE.BoxGeometry(0.15, 0.13, 0.012), body, 0, L + 0.065, zc - 0.03); st.rotation.x = 0.25; g.add(st); B(0.15, 0.005, 0.15, 0, L + 0.0025, zc - 0.01, body); }
+    else { B(0.05, 0.12, 0.03, 0, L + 0.06, zc - 0.03, body); const ft = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.008, 32), body, 0, L + 0.004, zc - 0.01); g.add(ft); }
+    const kb = mac ? std(0xf1f1f2) : std(0x1a1a1c);
+    B(mac ? 0.28 : 0.36, 0.01, 0.11, -0.03, L + 0.005, d / 2 + 0.17, kb); B(0.06, 0.02, 0.11, 0.25, L + 0.01, d / 2 + 0.17, kb);
+  } else if (def.k === 'gpc'){
+    // ゲーミングPC：黒いケース、左側面がガラスで中のファンが紫〜ピンクに光る。上に電源ボタン、足もとにも紫の光
+    const blk = new THREE.MeshStandardMaterial({color:def.c, roughness:0.4, metalness:0.3});
+    B(w, h - 0.03, d, 0, 0.03 + (h - 0.03) / 2, 0, blk);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(0.03, 0.03, 0.04, sx * (w / 2 - 0.03), 0.015, sz * (d / 2 - 0.04), blk);
+    const rgb = new THREE.MeshStandardMaterial({color:0x000000, map:rgbTex(), emissive:0xffffff, emissiveMap:rgbTex(), emissiveIntensity:1.2});
+    const inside = mesh(new THREE.PlaneGeometry(d - 0.03, h - 0.06), rgb, -w / 2 - 0.001, 0.03 + (h - 0.03) / 2, 0, false); inside.rotation.y = -Math.PI / 2; g.add(inside);
+    const glassP = new THREE.MeshPhysicalMaterial({color:0x222233, roughness:0.05, transparent:true, opacity:0.25});
+    B(0.004, h - 0.04, d - 0.01, -w / 2 - 0.003, 0.03 + (h - 0.03) / 2, 0, glassP);
+    const btn = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.003, 20), new THREE.MeshBasicMaterial({color:0xd8f0ff}), -w / 4, h + 0.001, d / 2 - 0.05, false); g.add(btn);
+    const under = new THREE.PointLight(0xa040ff, 0.25, 0.8, 2); under.position.set(0, 0.02, d / 2 + 0.05); g.add(under);
+    const side = new THREE.PointLight(0xb050ff, 0.35, 1.2, 2); side.position.set(-w / 2 - 0.1, h * 0.6, 0); g.add(side);
   } else if (def.k === 'ldesk'){
     // L字の電動昇降デスク：天板＝幅1300×奥行550＋片側350幅だけ奥行800。脚はT字の2本（足の長さ600）
     const sd = def.side, top = new THREE.MeshStandardMaterial({color:def.c, roughness:0.6}), steel = new THREE.MeshStandardMaterial({color:0x151516, roughness:0.45, metalness:0.5});
@@ -1085,6 +1111,33 @@ function roundRugTex(){
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return (roundRugCache = t);
 }
+// 画面の絵：iMacは青〜紫のグラデーションの壁紙、モニターはゲーム風の暗い青と光
+const scrCache = {};
+function screenTex(mac){
+  const key = mac ? 'm' : 'g'; if (scrCache[key]) return scrCache[key];
+  const c = document.createElement('canvas'); c.width = 512; c.height = 300; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 512, 300);
+  if (mac){ gr.addColorStop(0, '#3b6fd8'); gr.addColorStop(0.5, '#8a5be0'); gr.addColorStop(1, '#e66aa8'); }
+  else { gr.addColorStop(0, '#0b1426'); gr.addColorStop(0.6, '#1c2f5a'); gr.addColorStop(1, '#4a2a6e'); }
+  x.fillStyle = gr; x.fillRect(0, 0, 512, 300);
+  if (mac){ x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(0, 0, 512, 10); x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(150, 282, 212, 14); }
+  else { x.fillStyle = 'rgba(120,200,255,.6)'; for (let i = 0; i < 6; i++) x.fillRect(30 + i * 75, 230 - i * 22, 50, 6); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(20, 20, 90, 8); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (scrCache[key] = t);
+}
+// ゲーミングPCのガラス越しの中身：暗いケース内に、ピンク・紫・青に光るファン3つ
+let rgbCache = null;
+function rgbTex(){
+  if (rgbCache) return rgbCache;
+  const W = 450, H = 450, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#120a1e'; x.fillRect(0, 0, W, H);
+  const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(160,60,255,.35)'); gr.addColorStop(1, 'rgba(90,40,200,.15)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  for (const [cx, cy, col] of [[60, 90, '#ff3a6e'], [60, 230, '#b44dff'], [60, 370, '#6a5cff']]){
+    x.strokeStyle = col; x.lineWidth = 10; x.shadowColor = col; x.shadowBlur = 25; x.beginPath(); x.arc(cx, cy, 52, 0, 7); x.stroke();
+  }
+  x.shadowBlur = 0; x.fillStyle = '#2a2235'; x.fillRect(170, 120, 200, 150); x.fillStyle = '#3a2f4a'; x.fillRect(200, 300, 220, 40);
+  x.fillStyle = 'rgba(200,160,255,.8)'; x.fillRect(150, 60, 6, 300);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (rgbCache = t);
+}
 // タイルアートの絵（写真を見ながら、三角形と斜めの面を描いて似せる）。座標は幅1×高さ2
 let artCache = null;
 function artTex(){
@@ -1216,7 +1269,7 @@ try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 // 初めて開いた人は最新のサンプル配置から始めるので、下の「1回だけの置き換え」は全部済んだことにする
 if (!Array.isArray(items)){
   items = SAMPLE();
-  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2', 'track', 'rugblk', 'rugrnd', 'sticks']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
+  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2', 'track', 'rugblk', 'rugrnd', 'sticks', 'pc']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
 }
 // カウチソファを、2Pソファ＋オットマンに置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-2p')){
@@ -1313,6 +1366,15 @@ try { if (!localStorage.getItem('room3d-art2')){
     items.push({id, k:'art2', w:50, d:4, h:70, rot:-90, ...xy(NAN.x1 - 20, yN2 - 710)});
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-art2', '1');
+} } catch(e){}
+// 洋室のデスクにiMacとモニター、デスクの横の床にゲーミングPCを置く（1回だけ）
+try { if (!localStorage.getItem('room3d-pc')){
+  for (const [k, w, d, h, x, y] of [['imac', 55, 15, 46, 1150, yN - 230], ['monitor', 61, 20, 46, 2850, yN - 230], ['gpc', 23, 45, 48, 3420, yN - 280]]){
+    if (items.some(i => i.k === k)) continue;
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k, w, d, h, rot:0, ...xy(x, y)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-pc', '1');
 } } catch(e){}
 // 納戸のベッドの頭の横に、ガラス瓶に入った白い枝のオブジェを置く（1回だけ）
 try { if (!localStorage.getItem('room3d-sticks')){
