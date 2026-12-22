@@ -211,12 +211,13 @@ const CAT = {
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
   side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
   sticks:{n:'白い枝のオブジェ(ガラス瓶・H120)',k:'sticks',w:12,d:12,h:120,c:0xf4f2ee},
+  guitar:{n:'エレキギター(サンバースト)+スタンド',k:'guitar',w:50,d:50,h:110,c:0x151515},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
   monstera:{n:'モンステラ(斑入り)',k:'monstera',w:45,d:45,h:120,c:0x1f5a2e},
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const SAMPLE = () => [
-  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'art2', ...xy(NAN.x1 - 20, yN2 - 710), rot:-90}, {k:'art', ...xy(800, 2735), rot:0}, {k:'rugrnd', ...xy(3120, 520), rot:0}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'sticks', ...xy(NAN.x1 - 300, ROW_S + 110), rot:0}, {k:'track', ...xy((YOU.x0 + YOU.x1) / 2, ROW_S + YOU.d / 2), rot:0}, {k:'rugblk', ...xy(1915, yN - 760), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
+  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'art2', ...xy(NAN.x1 - 20, yN2 - 710), rot:-90}, {k:'art', ...xy(800, 2735), rot:0}, {k:'rugrnd', ...xy(3120, 520), rot:0}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'sticks', ...xy(NAN.x1 - 300, ROW_S + 110), rot:0}, {k:'guitar', ...xy(480, ROW_S + 300), rot:180}, {k:'track', ...xy((YOU.x0 + YOU.x1) / 2, ROW_S + YOU.d / 2), rot:0}, {k:'rugblk', ...xy(1915, yN - 760), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'rtable', ...xy(1150, 1200), rot:180},
   {k:'eggG', ...xy(3700, 600), rot:90}, {k:'eggD', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
@@ -348,6 +349,7 @@ function buildWalls(H){
   for (const [x0, y0, x1, y1, h, c, lift = 0] of fixtures){
     if (x0 === K.body[0] && x1 === K.body[1]) continue;                           // キッチン本体は details() で細かく作る
     if (x0 === K.table[0] - 40 && x1 === K.table[1]) continue;                    // カウンターテーブルの天板も同じ
+    if (x0 === K.table[0] && x1 === K.table[1] - 30) continue;                     // カウンターテーブルの下は空洞（箱は作らない）
     blk(x0, y0, x1, y1, lift, Math.min(lift + h, H), c);
   }
   // テレビの後ろの壁に、タイル調のアクセントクロス（窓側の角から幅2.5m）。上の梁（下がり天井2.2m）には張らない
@@ -434,7 +436,11 @@ function details(H){
     cyl(0.018, 0.016, 0.07, fxp + 0.206, base + 0.25, fzp, chromeK);
     const lever = mesh(new THREE.BoxGeometry(0.012, 0.012, 0.1), chromeK, fxp, base + 0.15, fzp - 0.06); lever.rotation.x = -0.35; wallG.add(lever);
     // ダイニング側のカウンターテーブルの天板：白っぽいオーク（写真の色）
-    const tt = mesh(new THREE.BoxGeometry((K.table[1] - K.table[0] + 40) / 1000, 0.03, L / 1000), new THREE.MeshStandardMaterial({map:grainTex('table'), roughness:0.5}), X((K.table[0] - 40 + K.table[1]) / 2), 0.685, Z(L / 2));
+    const tableM = new THREE.MeshStandardMaterial({map:grainTex('table'), roughness:0.5});
+    const tt = mesh(new THREE.BoxGeometry((K.table[1] - K.table[0] + 40) / 1000, 0.03, L / 1000), tableM, X((K.table[0] - 40 + K.table[1]) / 2), 0.685, Z(L / 2));
+    // カウンターテーブルの下は空洞。先端（開いている側）だけ、天板と同じ木の脚板で支える。キッチン側は白い背板
+    box((K.table[1] - K.table[0]) / 1000, 0.67, 0.03, X((K.table[0] + K.table[1]) / 2) - 0.02, 0.335, Z(L - 15), tableM);
+    box(0.012, 0.67, L / 1000 - 0.03, X(K.body[0]) - 0.006, 0.335, Z(L / 2), carc);
     wallG.add(tt);
   }
 
@@ -505,6 +511,13 @@ function details(H){
   const dh = Math.min(2.0, H), dz = Z(ROW_S) - 0.03;
   box(X(7640 + 1480) - X(7640), dh, 0.03, (X(7640) + X(7640 + 1480)) / 2, dh / 2, dz, 0xd9cfc0);
   box(0.02, 0.18, 0.02, X(7640) + 0.06, 1.0, dz - 0.02, 0x8a8580);
+  // WICの入口（洋室側・幅500）の折れ戸：床と同じオークの木目で2枚。閉めた状態で、真ん中で折れる
+  { const fd = floorTex().clone(); fd.needsUpdate = true; fd.center.set(0.5, 0.5); fd.rotation = Math.PI / 2; fd.repeat.set(2.0 / 2.4, 0.25 / 2.4);
+    const doorM = new THREE.MeshStandardMaterial({map:fd, roughness:0.5}), fx = X(3730), y0 = 3370, y1 = 3870, pw = (y1 - y0) / 2000;
+    for (const k of [0, 1]) box(0.03, dh - 0.01, pw - 0.004, fx, (dh - 0.01) / 2, Z(y0 + (k + 0.5) * pw * 1000), doorM);
+    box(0.04, 0.02, (y1 - y0) / 1000, fx, dh - 0.005, Z((y0 + y1) / 2), 0xbdb7ad);             // 上のレール
+    for (const sx of [-1, 1]) box(0.012, 0.12, 0.016, fx + sx * 0.022, 1.0, Z(y0 + pw * 1000 + 25), 0x2a2a2a);   // 取っ手（真ん中の折れ目の近く）
+  }
 }
 
 // ===== 4. 家具をつくる =====
@@ -666,6 +679,41 @@ function build(it){
       }
       g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0045 * k, 6), stick, 0, 0, 0));
     }
+  } else if (def.k === 'guitar'){
+    // ギタースタンド(脚3本・足もと50×50)と、少し後ろに傾けて立てかけたエレキギター（サンバーストのボディ、白いピックガード、メイプルのネック）
+    const blk = new THREE.MeshStandardMaterial({color:def.c, roughness:0.5, metalness:0.3});
+    const tube = (a, b, r = 0.009, mt = blk) => { const v = new THREE.Vector3().subVectors(b, a), m = mesh(new THREE.CylinderGeometry(r, r, v.length(), 10), mt, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); g.add(m); };
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), R = Math.min(w, d) / 2 * 0.95, pz = -0.1;
+    for (const a of [Math.PI / 2 + 0.9, Math.PI / 2 - 0.9, -Math.PI / 2]) tube(V(0, 0.12, pz), V(Math.cos(a) * R, 0.015, pz + Math.sin(a) * R * 0.9));
+    tube(V(0, 0.12, pz), V(0, 1.0, pz), 0.011);                                       // 支柱
+    tube(V(-0.04, 1.0, pz), V(0.04, 1.0, pz)); tube(V(-0.04, 1.0, pz), V(-0.04, 1.06, pz + 0.04)); tube(V(0.04, 1.0, pz), V(0.04, 1.06, pz + 0.04));  // ネックを受けるU字
+    tube(V(0, 0.26, pz), V(0, 0.27, 0.07)); for (const sx of [-1, 1]) tube(V(0, 0.27, 0.07), V(sx * 0.13, 0.28, 0.08), 0.012);  // ボディを受ける腕
+    const gt = new THREE.Group(); gt.position.set(0, 0.28, 0.06); gt.rotation.x = -0.2; g.add(gt);
+    const add = (geo, mt, x, y, z) => { const m = mesh(geo, mt, x, y, z); gt.add(m); return m; };
+    // ボディ（ダブルカッタウェイ）
+    const pts = [[0, -0.225], [0.12, -0.2], [0.165, -0.1], [0.13, 0], [0.15, 0.08], [0.125, 0.17], [0.095, 0.205], [0.065, 0.16], [0.035, 0.11], [-0.035, 0.11],
+                 [-0.045, 0.14], [-0.075, 0.23], [-0.105, 0.255], [-0.14, 0.17], [-0.15, 0.08], [-0.13, 0], [-0.165, -0.1], [-0.12, -0.2]].map(([x, y]) => new THREE.Vector2(x, y));
+    const shp = new THREE.Shape(); shp.moveTo(0, -0.225); shp.splineThru([...pts.slice(1), new THREE.Vector2(0, -0.225)]);
+    const bg = new THREE.ExtrudeGeometry(shp, {depth:0.045, bevelEnabled:true, bevelThickness:0.004, bevelSize:0.004, bevelSegments:2, curveSegments:40});
+    const sb = sunburstTex(); const bodyM = new THREE.MeshStandardMaterial({map:sb, roughness:0.15, metalness:0.05});
+    add(bg, [bodyM, std(0x120c08)], 0, 0.225, -0.0225);
+    // ピックガード・ピックアップ・つまみ・ブリッジ
+    const pg = new THREE.Shape(); pg.moveTo(0.03, 0.11); pg.splineThru([[-0.035, 0.11], [-0.11, 0.08], [-0.13, -0.02], [-0.09, -0.1], [0.0, -0.085], [0.1, -0.07], [0.125, 0.0], [0.1, 0.08], [0.03, 0.11]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const white = new THREE.MeshStandardMaterial({color:0xf3f1ec, roughness:0.3});
+    add(new THREE.ExtrudeGeometry(pg, {depth:0.002, bevelEnabled:false, curveSegments:30}), white, 0, 0.225, 0.0265);
+    const chrome = new THREE.MeshStandardMaterial({color:0xd8dbde, roughness:0.15, metalness:0.9});
+    for (const [yy, rz] of [[0.3, 0], [0.255, 0], [0.205, 0.15]]){ const m = add(new THREE.BoxGeometry(0.072, 0.018, 0.008), white, -0.005, yy, 0.031); m.rotation.z = rz; }
+    for (const [xx, yy] of [[0.06, 0.2], [0.085, 0.17], [0.1, 0.135]]){ const m = add(new THREE.CylinderGeometry(0.01, 0.011, 0.012, 16), white, xx, yy, 0.034); m.rotation.x = Math.PI / 2; }
+    add(new THREE.BoxGeometry(0.07, 0.03, 0.01), chrome, -0.005, 0.15, 0.03);
+    // ネック（メイプル＋ローズウッドの指板）とヘッド（片側6連ペグ）
+    const maple = new THREE.MeshStandardMaterial({color:0xd9b27c, roughness:0.35}), rose = std(0x3a2418);
+    add(new THREE.BoxGeometry(0.048, 0.5, 0.022), maple, 0, 0.32 + 0.25, 0.012);
+    add(new THREE.BoxGeometry(0.05, 0.48, 0.006), rose, 0, 0.33 + 0.24, 0.026);
+    for (let i = 0; i < 14; i++) add(new THREE.BoxGeometry(0.05, 0.0015, 0.002), chrome, 0, 0.36 + i * 0.03, 0.0295);
+    add(new THREE.BoxGeometry(0.075, 0.19, 0.015), maple, 0.012, 0.82 + 0.095, 0.008);
+    for (let i = 0; i < 6; i++){ const m = add(new THREE.CylinderGeometry(0.005, 0.005, 0.03, 10), chrome, -0.04, 0.84 + i * 0.027, 0.008); m.rotation.z = Math.PI / 2; }
+    for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(0.0008, 0.62, 0.0008), chrome, -0.009 + i * 0.0036, 0.155 + 0.31 + 0.15, 0.032);   // 弦
   } else if (def.k === 'lamp'){
     // フロアランプ：丸い台座、180cmの支柱と上向きの皿形ライト、読書用アーム、操作ボックス
     const k = h / 1.8, metal = new THREE.MeshStandardMaterial({color:def.c, roughness:0.3, metalness:0.6});
@@ -1026,9 +1074,10 @@ function applyLight(){
   glassMat.color.set(LIGHT.night ? 0x1b2638 : 0x9fcbe6); glassMat.opacity = LIGHT.night ? 0.55 : 0.32;   // 窓ガラス：夜は外が暗く映る
   furnG.traverse(o => {
     if (o.isLight && o.userData.room) o.intensity = roomLampPower() * (o.userData.mult || 1);
-    const m = o.material; if (!m) return;
-    if (m.userData.glow) m.emissiveIntensity = m.userData.glow * LIGHT.dim;
-    if (m.userData.halo) m.opacity = m.userData.halo * LIGHT.dim * (LIGHT.night ? 1.3 : 1);
+    for (const m of [].concat(o.material || [])){                     // 材質が配列のこともある（ギターのボディなど）
+      if (m.userData.glow) m.emissiveIntensity = m.userData.glow * LIGHT.dim;
+      if (m.userData.halo) m.opacity = m.userData.halo * LIGHT.dim * (LIGHT.night ? 1.3 : 1);
+    }
   });
   document.querySelectorAll('#time button').forEach(b => b.classList.toggle('on', (b.dataset.t === 'night') === LIGHT.night));
   const v = Math.round(LIGHT.dim * 100); document.getElementById('dimmer').value = v; document.getElementById('dimv').textContent = v + '%';
@@ -1167,6 +1216,18 @@ function tileClothTex(){
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   return (tileClothCache = t);
 }
+// ギターのサンバースト：中心が明るい琥珀色、外へ向かって赤茶、ふちが黒
+let sunCache = null;
+function sunburstTex(){
+  if (sunCache) return sunCache;
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(N / 2, N * 0.44, 10, N / 2, N * 0.48, N * 0.5);
+  gr.addColorStop(0, '#e0a33c'); gr.addColorStop(0.35, '#c27a22'); gr.addColorStop(0.6, '#6b2e10'); gr.addColorStop(0.8, '#1e0d06'); gr.addColorStop(1, '#0c0603');
+  x.fillStyle = gr; x.fillRect(0, 0, N, N);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.set(1 / 0.36, 1 / 0.52); t.offset.set(0.5, 0.45);   // ボディの形の座標(m)→絵の0〜1
+  return (sunCache = t);
+}
 // タイルアートの絵（写真を見ながら、三角形と斜めの面を描いて似せる）。座標は幅1×高さ2
 let artCache = null;
 function artTex(){
@@ -1298,7 +1359,7 @@ try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 // 初めて開いた人は最新のサンプル配置から始めるので、下の「1回だけの置き換え」は全部済んだことにする
 if (!Array.isArray(items)){
   items = SAMPLE();
-  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2', 'track', 'rugblk', 'rugrnd', 'sticks', 'pc', 'pc2']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
+  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2', 'track', 'rugblk', 'rugrnd', 'sticks', 'pc', 'pc2', 'guitar']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
 }
 // カウチソファを、2Pソファ＋オットマンに置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-2p')){
@@ -1412,6 +1473,14 @@ try { if (!localStorage.getItem('room3d-pc2')){
     if (i.k === 'monitor') Object.assign(i, xy(2600, yN - 230));
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-pc2', '1');
+} } catch(e){}
+// 洋室の北西の角（壁ぎわ）に、ギターとスタンドを置く（1回だけ）
+try { if (!localStorage.getItem('room3d-guitar')){
+  if (!items.some(i => i.k === 'guitar')){
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k:'guitar', w:50, d:50, h:110, rot:180, ...xy(480, ROW_S + 300)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-guitar', '1');
 } } catch(e){}
 // 納戸のベッドの頭の横に、ガラス瓶に入った白い枝のオブジェを置く（1回だけ）
 try { if (!localStorage.getItem('room3d-sticks')){
