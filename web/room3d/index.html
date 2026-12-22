@@ -350,8 +350,8 @@ function buildWalls(H){
     if (x0 === K.table[0] - 40 && x1 === K.table[1]) continue;                    // カウンターテーブルの天板も同じ
     blk(x0, y0, x1, y1, lift, Math.min(lift + h, H), c);
   }
-  // テレビの後ろの壁（窓の角〜鏡の右端）に、タイル調のアクセントクロス。上の梁（下がり天井2.2m）には張らない
-  { const ax0 = 0, ax1 = 3160, top = Math.min(2.2, H), aw = (ax1 - ax0) / 1000;
+  // テレビの後ろの壁（窓の角〜鏡の、壁に向かって右のふち）に、タイル調のアクセントクロス。上の梁（下がり天井2.2m）には張らない
+  { const ax0 = 0, ax1 = 3080, top = Math.min(2.2, H), aw = (ax1 - ax0) / 1000;
     const t = tileClothTex().clone(); t.needsUpdate = true; t.repeat.set(aw / 1.0, top / 0.912);
     const m = mesh(new THREE.PlaneGeometry(aw, top), new THREE.MeshStandardMaterial({map:t, roughness:0.85}), P((ax0 + ax1) / 2, 0)[0], top / 2, P(0, 0)[1] - 0.002, false);
     m.rotation.y = Math.PI; wallG.add(m); }
