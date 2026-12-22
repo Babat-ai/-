@@ -852,7 +852,11 @@ function leafMat(v){
 const KEY = 'room3d-v6';   // 実測の間取りに変えたので、保存の名前も新しくする
 let items, sel = null;
 try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
-if (!Array.isArray(items)) items = SAMPLE();
+// 初めて開いた人は最新のサンプル配置から始めるので、下の「1回だけの置き換え」は全部済んだことにする
+if (!Array.isArray(items)){
+  items = SAMPLE();
+  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
+}
 // カウチソファを、2Pソファ＋オットマンに置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-2p')){
   if (!items.some(i => i.k === 'sofa2p')){
