@@ -207,12 +207,13 @@ const CAT = {
   art2:{n:'アート(黒地に金の放射・50×70)',k:'art',w:50,d:4,h:70,c:0x1c1c1c,lift:110,ceil:true,tex:'burst'},
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
   side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
+  sticks:{n:'白い枝のオブジェ(ガラス瓶・H120)',k:'sticks',w:12,d:12,h:120,c:0xf4f2ee},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
   monstera:{n:'モンステラ(斑入り)',k:'monstera',w:45,d:45,h:120,c:0x1f5a2e},
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const SAMPLE = () => [
-  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'art2', ...xy(NAN.x1 - 20, yN2 - 710), rot:-90}, {k:'art', ...xy(800, 2735), rot:0}, {k:'rugrnd', ...xy(3120, 520), rot:0}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'track', ...xy((YOU.x0 + YOU.x1) / 2, ROW_S + YOU.d / 2), rot:0}, {k:'rugblk', ...xy(1915, yN - 760), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
+  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'art2', ...xy(NAN.x1 - 20, yN2 - 710), rot:-90}, {k:'art', ...xy(800, 2735), rot:0}, {k:'rugrnd', ...xy(3120, 520), rot:0}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'sticks', ...xy(NAN.x1 - 300, ROW_S + 110), rot:0}, {k:'track', ...xy((YOU.x0 + YOU.x1) / 2, ROW_S + YOU.d / 2), rot:0}, {k:'rugblk', ...xy(1915, yN - 760), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'rtable', ...xy(1150, 1200), rot:180},
   {k:'eggG', ...xy(3700, 600), rot:90}, {k:'eggD', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
@@ -638,6 +639,24 @@ function build(it){
     for (const e of ends){
       tube([0, r0, jz], e, r0);
       g.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 12), std(0xf2f2f2), e[0], 0.003, e[2]));
+    }
+  } else if (def.k === 'sticks'){
+    // ガラスの花瓶(Φ12・高さ約50cm、上が少しすぼまる)に、白い枝を20本ほど。枝はゆるく波打ちながら上で広がる
+    const r = Math.min(w, d) / 2, vh = 0.5, k = h / 1.2;
+    const prof = [[0, 0], [r, 0], [r, 0.004], [r, vh * 0.55], [r * 0.82, vh * 0.68], [r * 0.82, vh], [r * 0.78, vh]].map(([a, b]) => new THREE.Vector2(a, b));
+    const glass = new THREE.MeshPhysicalMaterial({color:0xeef4f2, roughness:0.05, transmission:0.9, transparent:true, opacity:0.35, side:THREE.DoubleSide, depthWrite:false});
+    g.add(mesh(new THREE.LatheGeometry(prof, 40), glass, 0, 0, 0, false));
+    const stick = new THREE.MeshStandardMaterial({color:def.c, roughness:0.75});
+    let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 20; i++){
+      const a0 = rnd() * 6.28, r0 = rnd() * r * 0.6, dir = rnd() * 6.28, spread = 0.05 + rnd() * 0.17, top = (0.9 + rnd() * 0.3) * h, wav = 0.015 + rnd() * 0.03, ph = rnd() * 6;
+      const pts = [];
+      for (let j = 0; j <= 8; j++){
+        const t = j / 8, y = 0.02 + t * (top - 0.02), out = Math.max(0, (y - vh) / (top - vh)), sp = spread * out * out * 1.2 + spread * out * 0.3;
+        pts.push(new THREE.Vector3(Math.cos(a0) * r0 * (1 - out) + Math.cos(dir) * sp + Math.sin(t * 9 + ph) * wav * out,
+                                   y, Math.sin(a0) * r0 * (1 - out) + Math.sin(dir) * sp + Math.cos(t * 7 + ph) * wav * out * 0.6));
+      }
+      g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0045 * k, 6), stick, 0, 0, 0));
     }
   } else if (def.k === 'lamp'){
     // フロアランプ：丸い台座、180cmの支柱と上向きの皿形ライト、読書用アーム、操作ボックス
@@ -1197,7 +1216,7 @@ try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 // 初めて開いた人は最新のサンプル配置から始めるので、下の「1回だけの置き換え」は全部済んだことにする
 if (!Array.isArray(items)){
   items = SAMPLE();
-  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2', 'track', 'rugblk', 'rugrnd']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
+  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2', 'track', 'rugblk', 'rugrnd', 'sticks']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
 }
 // カウチソファを、2Pソファ＋オットマンに置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-2p')){
@@ -1294,6 +1313,14 @@ try { if (!localStorage.getItem('room3d-art2')){
     items.push({id, k:'art2', w:50, d:4, h:70, rot:-90, ...xy(NAN.x1 - 20, yN2 - 710)});
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-art2', '1');
+} } catch(e){}
+// 納戸のベッドの頭の横に、ガラス瓶に入った白い枝のオブジェを置く（1回だけ）
+try { if (!localStorage.getItem('room3d-sticks')){
+  if (!items.some(i => i.k === 'sticks')){
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k:'sticks', w:12, d:12, h:120, rot:0, ...xy(NAN.x1 - 300, ROW_S + 110)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-sticks', '1');
 } } catch(e){}
 // 鏡の下に、ダークグレーの丸ラグ(Φ100)を敷く（1回だけ）。下に敷くので配列の先頭に入れる
 try { if (!localStorage.getItem('room3d-rugrnd')){
