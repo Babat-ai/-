@@ -350,6 +350,11 @@ function buildWalls(H){
     if (x0 === K.table[0] - 40 && x1 === K.table[1]) continue;                    // カウンターテーブルの天板も同じ
     blk(x0, y0, x1, y1, lift, Math.min(lift + h, H), c);
   }
+  // テレビの後ろの壁（窓の角〜鏡の右端）に、タイル調のアクセントクロス。上の梁（下がり天井2.2m）には張らない
+  { const ax0 = 0, ax1 = 3160, top = Math.min(2.2, H), aw = (ax1 - ax0) / 1000;
+    const t = tileClothTex().clone(); t.needsUpdate = true; t.repeat.set(aw / 1.0, top / 0.912);
+    const m = mesh(new THREE.PlaneGeometry(aw, top), new THREE.MeshStandardMaterial({map:t, roughness:0.85}), P((ax0 + ax1) / 2, 0)[0], top / 2, P(0, 0)[1] - 0.002, false);
+    m.rotation.y = Math.PI; wallG.add(m); }
   // コンロとシンク
   details(H);
 }
@@ -1138,6 +1143,29 @@ function rgbTex(){
   x.shadowBlur = 0; x.fillStyle = '#2a2235'; x.fillRect(170, 120, 200, 150); x.fillStyle = '#3a2f4a'; x.fillRect(200, 300, 220, 40);
   x.fillStyle = 'rgba(200,160,255,.8)'; x.fillRect(150, 60, 6, 300);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (rgbCache = t);
+}
+// タイル調のアクセントクロス：グレージュのトラバーチン風。1m×0.912mで、50×22.8cmのタイルを半分ずらしで4段
+let tileClothCache = null;
+function tileClothTex(){
+  if (tileClothCache) return tileClothCache;
+  const W = 1000, H = 912, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); let seed = 57;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rh = H / 4;
+  for (let r = 0; r < 4; r++) for (let k = -1; k < 2; k++){
+    const x0 = k * 500 + (r % 2 ? 250 : 0), y0 = r * rh, v = rnd() * 14 - 7;
+    x.fillStyle = `rgb(${161 + v | 0},${155 + v | 0},${145 + v | 0})`; x.fillRect(x0, y0, 500, rh);
+    for (let i = 0; i < 70; i++){                                               // トラバーチンの横の筋
+      const yy = y0 + rnd() * rh, l = 30 + rnd() * 260, xx = x0 + rnd() * 500, dv = rnd() < 0.5 ? -1 : 1, a = 0.08 + rnd() * 0.18;
+      x.strokeStyle = dv > 0 ? `rgba(205,199,188,${a})` : `rgba(110,104,95,${a})`; x.lineWidth = 0.8 + rnd() * 2.2;
+      x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx + l, yy + (rnd() - 0.5) * 3); x.stroke();
+    }
+    for (let i = 0; i < 260; i++){ x.fillStyle = `rgba(95,90,82,${0.15 + rnd() * 0.25})`; x.fillRect(x0 + rnd() * 500, y0 + rnd() * rh, 1.5, 1.2); }
+  }
+  x.strokeStyle = '#77716a'; x.lineWidth = 3;                                    // 目地
+  for (let r = 0; r <= 4; r++){ x.beginPath(); x.moveTo(0, r * rh); x.lineTo(W, r * rh); x.stroke(); }
+  for (let r = 0; r < 4; r++) for (const xx of r % 2 ? [250, 750] : [0, 500, 1000]){ x.beginPath(); x.moveTo(xx, r * rh); x.lineTo(xx, (r + 1) * rh); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return (tileClothCache = t);
 }
 // タイルアートの絵（写真を見ながら、三角形と斜めの面を描いて似せる）。座標は幅1×高さ2
 let artCache = null;
