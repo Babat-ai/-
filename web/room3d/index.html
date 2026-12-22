@@ -79,6 +79,7 @@ ul.list .num{white-space:nowrap;color:var(--sub)}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 {
 // ===== 1. 間取り（実測した寸法） =====
 // 寸法は mm で書き、P() で 3D の座標（m）に変える。北が画面の奥（-z）
@@ -330,10 +331,12 @@ function buildWalls(H){
     else s(0, H, wallMat);
   }
   for (const o of OPEN) if (o[4]) blk(o[0], o[1], o[2], o[3], 2.0, H, wallMat);            // 出入口の上の垂れ壁
-  for (const [x0, y0, x1, y1, h, c, lift = 0] of fixtures) blk(x0, y0, x1, y1, lift, Math.min(lift + h, H), c);
+  for (const [x0, y0, x1, y1, h, c, lift = 0] of fixtures){
+    if (x0 === K.body[0] && x1 === K.body[1]) continue;                           // キッチン本体は details() で細かく作る
+    if (x0 === K.table[0] - 40 && x1 === K.table[1]) continue;                    // カウンターテーブルの天板も同じ
+    blk(x0, y0, x1, y1, lift, Math.min(lift + h, H), c);
+  }
   // コンロとシンク
-  blk(4480, 80, 4990, 680, 0.85, 0.86, 0x222222);
-  blk(4500, 1000, 4970, 1700, 0.85, 0.86, 0xa9adb0);
   details(H);
 }
 
@@ -344,6 +347,77 @@ function details(H){
   const china = new THREE.MeshStandardMaterial({color:0xfdfdfc, roughness:0.25});
   const chrome = new THREE.MeshStandardMaterial({color:0xc4c9ce, roughness:0.25, metalness:0.35});
   const X = x => P(x, 0)[0], Z = y => P(0, y)[1];
+
+  // ===== キッチン（写真に合わせる）：白い人造大理石の天板、グレージュの木目の扉＋ステンレスの取っ手、
+  //       黒いガラストップのガスコンロ(3口)＋グリル、ステンレスのアンダーシンク、グースネックの水栓 =====
+  if (H > 0.9){
+    const kx0 = K.body[0], kx1 = K.body[1], L = K.len, top = 0.85, ct = 0.03;
+    const quartz = new THREE.MeshStandardMaterial({color:0xf4f3ef, roughness:0.22});
+    const doorM = new THREE.MeshStandardMaterial({map:grainTex('door'), roughness:0.5});
+    const sus = new THREE.MeshStandardMaterial({color:0xbfc3c6, roughness:0.32, metalness:0.75});
+    const chromeK = new THREE.MeshStandardMaterial({color:0xe6e9ec, roughness:0.08, metalness:0.85});
+    const blackGlass = new THREE.MeshStandardMaterial({color:0x101112, roughness:0.08, metalness:0.3});
+    const iron = new THREE.MeshStandardMaterial({color:0x1b1b1b, roughness:0.6});
+    const carc = std(0xf2f0ec), env = metalEnv();
+    for (const m of [sus, chromeK, blackGlass]){ m.envMap = env; m.envMapIntensity = m === chromeK ? 1.6 : 1.0; }
+    // 本体（箱）と台輪
+    const sb0 = top - ct - 0.2;   // シンクの底の高さ。シンクの下だけ箱を低くする
+    for (const [y0, y1, hi] of [[0, 1000, top - ct], [1000, 1720, sb0 - 0.01], [1720, L, top - ct]])
+      box((kx1 - kx0) / 1000 - 0.02, hi - 0.1, (y1 - y0) / 1000, X((kx0 + kx1) / 2) - 0.01, 0.1 + (hi - 0.1) / 2, Z((y0 + y1) / 2), carc);
+    box((kx1 - kx0) / 1000 - 0.06, 0.1, L / 1000, X((kx0 + kx1) / 2) - 0.03, 0.05, Z(L / 2), std(0xd9d3ca));
+    // 天板（シンクの穴あき）：平面の形を押し出して作る
+    const ov = 20, sh = new THREE.Shape(), sx0 = 4540, sx1 = 4960, sy0 = 1020, sy1 = 1700, rr = 40;
+    sh.moveTo(kx0, 0); sh.lineTo(kx1 + ov, 0); sh.lineTo(kx1 + ov, L); sh.lineTo(kx0, L); sh.lineTo(kx0, 0);
+    const hole = new THREE.Path(); hole.moveTo(sx0 + rr, sy0); hole.lineTo(sx1 - rr, sy0); hole.quadraticCurveTo(sx1, sy0, sx1, sy0 + rr);
+    hole.lineTo(sx1, sy1 - rr); hole.quadraticCurveTo(sx1, sy1, sx1 - rr, sy1); hole.lineTo(sx0 + rr, sy1); hole.quadraticCurveTo(sx0, sy1, sx0, sy1 - rr);
+    hole.lineTo(sx0, sy0 + rr); hole.quadraticCurveTo(sx0, sy0, sx0 + rr, sy0); sh.holes.push(hole);
+    const tg = new THREE.ExtrudeGeometry(sh, {depth:ct * 1000, bevelEnabled:false, curveSegments:8});
+    tg.scale(0.001, 0.001, 0.001); tg.rotateX(-Math.PI / 2); tg.translate(-5.6, top - ct, 2.25);   // 平面(mm)→3D(m)：P(x,y)と同じ変換
+    wallG.add(mesh(tg, quartz, 0, 0, 0));
+    // 奥（ダイニング側）の一段高い立ち上がりと、コンロ前のガラスのスクリーン
+    box(0.1, 0.035, L / 1000, X(kx0 + 50), top + 0.0175, Z(L / 2), quartz);
+    box(0.008, 0.3, 0.9, X(kx0 + 60), top + 0.035 + 0.15, Z(500), glassMat, false);
+    // 扉と引出し：[y0, y1, 下端, 上端]。上端に取っ手のステンレスの溝
+    const fx = X(kx1) + 0.011;
+    const fronts = [[0, 760, 0.1, 0.5], [760, 1010, 0.1, 0.5], [760, 1010, 0.51, 0.81], [1010, 1405, 0.1, 0.81], [1405, L, 0.1, 0.81], [0, 90, 0.51, 0.81], [690, 760, 0.51, 0.81]];
+    for (const [y0, y1, b0, b1] of fronts){
+      const w = (y1 - y0) / 1000 - 0.004, hh = b1 - b0 - 0.004;
+      box(0.02, hh, w, fx, b0 + hh / 2, Z((y0 + y1) / 2), doorM);
+      box(0.012, 0.014, w - 0.01, fx + 0.012, b1 - 0.012, Z((y0 + y1) / 2), sus);
+    }
+    // シンク下の扉の上の帯（シンクの深さ分）
+    // コンロ下のグリル：ステンレスの前板＋黒いガラスの窓＋つまみ
+    box(0.02, 0.29, 0.596, fx, 0.66, Z(390), sus);
+    box(0.006, 0.12, 0.28, fx + 0.012, 0.67, Z(390), blackGlass);
+    box(0.01, 0.018, 0.26, fx + 0.016, 0.6, Z(390), chromeK);
+    for (const yy of [140, 220, 560, 640]) box(0.01, 0.05, 0.06, fx + 0.012, 0.7, Z(yy), std(0xdcdcdc));
+    // ガスコンロ：黒いガラストップ＋五徳（3口）＋バーナー
+    box(0.52, 0.008, 0.6, X(4735), top + 0.004, Z(380), blackGlass);
+    for (const [bx, by, r] of [[4870, 200, 0.06], [4870, 560, 0.06], [4600, 380, 0.045]]){
+      cyl(r, r, 0.012, X(bx), top + 0.014, Z(by), sus); cyl(r * 0.55, r * 0.55, 0.016, X(bx), top + 0.02, Z(by), iron);
+      for (let i = 0; i < 4; i++){ const a = i * Math.PI / 2 + Math.PI / 4, m = mesh(new THREE.BoxGeometry(r * 1.9, 0.012, 0.012), iron, X(bx) + Math.cos(a) * r * 0.95, top + 0.03, Z(by) + Math.sin(a) * r * 0.95); m.rotation.y = -a; wallG.add(m); }
+    }
+    box(0.08, 0.01, 0.5, X(4520), top + 0.012, Z(380), iron);   // 奥の排気口
+    // シンク：ステンレスの箱（底＋4面）と排水口
+    const sw = (sx1 - sx0) / 1000, sd = (sy1 - sy0) / 1000, dep = 0.2, scx = X((sx0 + sx1) / 2), scz = Z((sy0 + sy1) / 2), sb = top - ct - dep;
+    box(sw, 0.004, sd, scx, sb, scz, sus);
+    box(0.004, dep, sd, X(sx0), sb + dep / 2, scz, sus); box(0.004, dep, sd, X(sx1), sb + dep / 2, scz, sus);
+    box(sw, dep, 0.004, scx, sb + dep / 2, Z(sy0), sus); box(sw, dep, 0.004, scx, sb + dep / 2, Z(sy1), sus);
+    cyl(0.07, 0.07, 0.006, scx + 0.03, sb + 0.004, scz + 0.08, chromeK); cyl(0.045, 0.045, 0.008, scx + 0.03, sb + 0.006, scz + 0.08, std(0x8c8f92));
+    // グースネック水栓：シンクの奥に立ち、高く弧を描いて手前に下りる。先端はシャワーヘッド、横にレバー
+    const fxp = X(4600), fzp = Z(1300), base = top;
+    cyl(0.028, 0.03, 0.02, fxp, base + 0.01, fzp, chromeK);
+    cyl(0.022, 0.022, 0.14, fxp, base + 0.09, fzp, chromeK);
+    const neck = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(fxp, base + 0.15, fzp), new THREE.Vector3(fxp, base + 0.3, fzp), new THREE.Vector3(fxp + 0.03, base + 0.39, fzp),
+      new THREE.Vector3(fxp + 0.12, base + 0.41, fzp), new THREE.Vector3(fxp + 0.19, base + 0.36, fzp), new THREE.Vector3(fxp + 0.205, base + 0.29, fzp)]);
+    wallG.add(mesh(new THREE.TubeGeometry(neck, 48, 0.014, 16), chromeK, 0, 0, 0));
+    cyl(0.018, 0.016, 0.07, fxp + 0.206, base + 0.25, fzp, chromeK);
+    const lever = mesh(new THREE.BoxGeometry(0.012, 0.012, 0.1), chromeK, fxp, base + 0.15, fzp - 0.06); lever.rotation.x = -0.35; wallG.add(lever);
+    // ダイニング側のカウンターテーブルの天板：白っぽいオーク（写真の色）
+    const tt = mesh(new THREE.BoxGeometry((K.table[1] - K.table[0] + 40) / 1000, 0.03, L / 1000), new THREE.MeshStandardMaterial({map:grainTex('table'), roughness:0.5}), X((K.table[0] - 40 + K.table[1]) / 2), 0.685, Z(L / 2));
+    wallG.add(tt);
+  }
 
   // トイレ（推定の位置）：北の壁にタンク、手前に楕円の便器、ウォシュレットの操作パネル、紙巻器
   const tx = X(10300), back = Z(yN2);
@@ -796,6 +870,32 @@ function softBox(w, h, d, r){
     if (dl.lengthSq() > 0) dl.setLength(r); c.add(dl); p.setXYZ(i, c.x, c.y, c.z);
   }
   geo.computeVertexNormals(); return geo;
+}
+
+// 金属や鏡面の映り込み用の、部屋っぽい環境（金属の材質だけに使う）
+let envCache = null;
+function metalEnv(){
+  if (!envCache){ const pm = new THREE.PMREMGenerator(renderer); envCache = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
+  return envCache;
+}
+// 木目のテクスチャ：door＝キッチンの扉（グレージュ、横向きの細かい杢目）、table＝カウンターテーブル（白っぽいオーク）
+const grainCache = {};
+function grainTex(kind){
+  if (grainCache[kind]) return grainCache[kind];
+  const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); let seed = kind === 'door' ? 21 : 33;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const [r0, g0, b0] = kind === 'door' ? [196, 184, 168] : [232, 221, 205];
+  x.fillStyle = `rgb(${r0},${g0},${b0})`; x.fillRect(0, 0, W, H);
+  const n = kind === 'door' ? 260 : 140;
+  for (let k = 0; k < n; k++){
+    const y = rnd() * H, amp = 1 + rnd() * (kind === 'door' ? 3 : 6), fr = 0.004 + rnd() * 0.02, ph = rnd() * 6, d = rnd() < 0.5 ? -1 : 1;
+    const v = d * (10 + rnd() * 26);
+    x.strokeStyle = `rgba(${r0 + v | 0},${g0 + v | 0},${b0 + v | 0},${0.25 + rnd() * 0.45})`; x.lineWidth = 0.8 + rnd() * (kind === 'door' ? 3 : 2);
+    x.beginPath(); for (let t = 0; t <= W; t += 8) x.lineTo(t, y + amp * Math.sin(t * fr + ph) + (kind === 'door' ? 2 * Math.sin(t * 0.09 + ph) : 0)); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (grainCache[kind] = t);
 }
 
 // ラグのウェーブ柄：薄いグレーの地に、波線2本で囲んだ葉の形を濃いグレーの筋で塗る
