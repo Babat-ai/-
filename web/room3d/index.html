@@ -511,9 +511,10 @@ function details(H){
   const dh = Math.min(2.0, H), dz = Z(ROW_S) - 0.03;
   box(X(7640 + 1480) - X(7640), dh, 0.03, (X(7640) + X(7640 + 1480)) / 2, dh / 2, dz, 0xd9cfc0);
   box(0.02, 0.18, 0.02, X(7640) + 0.06, 1.0, dz - 0.02, 0x8a8580);
-  // WICの入口（洋室側・幅500）の折れ戸：床と同じオークの木目で2枚。閉めた状態で、真ん中で折れる
-  { const fd = floorTex().clone(); fd.needsUpdate = true; fd.center.set(0.5, 0.5); fd.rotation = Math.PI / 2; fd.repeat.set(2.0 / 2.4, 0.25 / 2.4);
-    const doorM = new THREE.MeshStandardMaterial({map:fd, roughness:0.5}), fx = X(3730), y0 = 3370, y1 = 3870, pw = (y1 - y0) / 2000;
+  // WICの2つの入口（洋室側・幅500／納戸側・幅490）の折れ戸：床と同じオークの木目で2枚。閉めた状態で、真ん中で折れる
+  for (const [cx, y0, y1] of [[3730, 3370, 3870], [5900, 3450, 3940]]){
+    const fd = floorTex().clone(); fd.needsUpdate = true; fd.center.set(0.5, 0.5); fd.rotation = Math.PI / 2; fd.repeat.set(2.0 / 2.4, 0.25 / 2.4);
+    const doorM = new THREE.MeshStandardMaterial({map:fd, roughness:0.5}), fx = X(cx), pw = (y1 - y0) / 2000;
     for (const k of [0, 1]) box(0.03, dh - 0.01, pw - 0.004, fx, (dh - 0.01) / 2, Z(y0 + (k + 0.5) * pw * 1000), doorM);
     box(0.04, 0.02, (y1 - y0) / 1000, fx, dh - 0.005, Z((y0 + y1) / 2), 0xbdb7ad);             // 上のレール
     for (const sx of [-1, 1]) box(0.012, 0.12, 0.016, fx + sx * 0.022, 1.0, Z(y0 + pw * 1000 + 25), 0x2a2a2a);   // 取っ手（真ん中の折れ目の近く）
