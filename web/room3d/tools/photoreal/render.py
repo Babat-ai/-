@@ -14,20 +14,20 @@ def principled(name,color,rough=0.6,**kw):
     return m,b
 # --- 木の床（白っぽいオーク、東西方向に貼る）---
 def wood():
-    m,b=principled('wood',srgb((214,200,184)),0.42)
+    m,b=principled('wood',srgb((230,218,204)),0.45)
     nt=m.node_tree; N=nt.nodes; L=nt.links
-    tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); L.new(tc.outputs['Object'],mp.inputs['Vector'])
+    tc=N.new('ShaderNodeNewGeometry'); mp=N.new('ShaderNodeMapping'); L.new(tc.outputs['Position'],mp.inputs['Vector'])
     br=N.new('ShaderNodeTexBrick'); br.offset=0.37; br.offset_frequency=1; br.squash=1
     br.inputs['Scale'].default_value=1; br.inputs['Brick Width'].default_value=0.9; br.inputs['Row Height'].default_value=0.15
     br.inputs['Mortar Size'].default_value=0.0012; br.inputs['Bias'].default_value=0
-    br.inputs['Color1'].default_value=srgb((222,208,192)); br.inputs['Color2'].default_value=srgb((200,184,166)); br.inputs['Mortar'].default_value=srgb((150,135,120))
+    br.inputs['Color1'].default_value=srgb((236,226,213)); br.inputs['Color2'].default_value=srgb((222,209,194)); br.inputs['Mortar'].default_value=srgb((150,135,120))
     tc2=N.new('ShaderNodeTexCoord')
-    L.new(tc.outputs['Generated'] if False else tc.outputs['Object'],br.inputs['Vector'])
+    L.new(tc.outputs['Position'],br.inputs['Vector'])
     # 木目：X方向に伸ばしたノイズ
     mp.inputs['Scale'].default_value=(1.5,40,40)
     nz=N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=4; nz.inputs['Detail'].default_value=8
     L.new(mp.outputs['Vector'],nz.inputs['Vector'])
-    mix=N.new('ShaderNodeMix'); mix.data_type='RGBA'; mix.blend_type='MULTIPLY'; mix.inputs['Factor'].default_value=0.32
+    mix=N.new('ShaderNodeMix'); mix.data_type='RGBA'; mix.blend_type='MULTIPLY'; mix.inputs['Factor'].default_value=0.22
     L.new(br.outputs['Color'],mix.inputs[6]); 
     ramp=N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color=(0.75,0.72,0.70,1); ramp.color_ramp.elements[1].color=(1,1,1,1)
     L.new(nz.outputs['Fac'],ramp.inputs['Fac']); L.new(ramp.outputs['Color'],mix.inputs[7])
@@ -80,6 +80,7 @@ for ob in bpy.data.objects:
                     b.inputs['Sheen Tint'].default_value=(0.9,0.85,0.9,1); b.inputs['Roughness'].default_value=0.9
                 if 'rug' in n: b.inputs['Roughness'].default_value=1.0; b.inputs['Sheen Weight'].default_value=0.6
 
+for ob in [o for o in bpy.data.objects if o.type=='LIGHT']: bpy.data.objects.remove(ob)
 exec(open('realism.py').read())
 # --- 窓のサッシ（アルミ枠）とバルコニーの手すり壁 ---
 ALU,_=principled('alu',srgb((185,182,176)),0.35,**{'Metallic':0.6})
@@ -146,7 +147,7 @@ for v in VIEWS:
     p,t,lens=VIEW[v]; a=M(p[0],p[1]); b2=M(t[0],t[1])
     cam.location=(a[0],a[1],p[2]); dv=mathutils.Vector((b2[0]-a[0],b2[1]-a[1],t[2]-p[2]))
     cam.rotation_euler=dv.to_track_quat('-Z','Y').to_euler(); cd.lens=lens; cd.clip_start=0.05; cd.clip_end=100
-    for c in ceilings: c.hide_render=(v=='over')
+    for c in ceilings+CEIL_FURN: c.hide_render=(v=='over')
     sc.view_settings.exposure=0.0 if v!='over' else -0.4
     sc.render.filepath=f'{OUT}_{v}.jpg'; bpy.ops.render.render(write_still=True)
     print('done',v)

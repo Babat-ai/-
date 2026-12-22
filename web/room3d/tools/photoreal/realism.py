@@ -53,7 +53,7 @@ for o in bpy.data.objects:
 done=set()
 for k,objs in furn.items():
     for o in objs:
-        if k not in ('monstera','rug'): round_edges(o, 0.012 if k in ('sofa2p','ottoman','bedD') else 0.004)
+        if k not in ('monstera','rug','rugwave','sbase','sback','scorner','vblind','ceil8','rtable','mirror','eggG','eggD'): round_edges(o, 0.012 if k in ('sofa2p','ottoman','bedD') else 0.004)
         for s in o.material_slots:
             m=s.material
             if not m or m.name in done or not bsdf(m): continue
@@ -62,6 +62,29 @@ for k,objs in furn.items():
                 b.inputs['Roughness'].default_value=0.85; b.inputs['Sheen Weight'].default_value=1.0
                 b.inputs['Sheen Roughness'].default_value=0.3; b.inputs['Sheen Tint'].default_value=(0.95,0.9,0.95,1)
                 fabric_bump(m, 1500, 0.15)
+            elif k in ('sbase','sback','scorner') and c[0]>0.2:
+                b.inputs['Base Color'].default_value=srgb((190,175,156)); b.inputs['Roughness'].default_value=0.95
+                b.inputs['Sheen Weight'].default_value=0.3; b.inputs['Sheen Roughness'].default_value=0.5; b.inputs['Sheen Tint'].default_value=(1,1,1,1)
+                fabric_bump(m, 1300, 0.22)
+            elif k in ('eggG','eggD') and c[0]>0.02:
+                b.inputs['Roughness'].default_value=0.95; b.inputs['Sheen Weight'].default_value=0.5; fabric_bump(m, 1100, 0.25)
+            elif k=='rugwave':
+                b.inputs['Roughness'].default_value=1.0; b.inputs['Sheen Weight'].default_value=0.7; fabric_bump(m, 500, 0.6)
+            elif k=='rtable' and b.inputs['Alpha'].default_value<0.9:
+                b.inputs['Roughness'].default_value=0.03; b.inputs['Alpha'].default_value=0.6
+            elif k=='rtable' and c[0]>0.5:
+                b.inputs['Roughness'].default_value=0.5
+            elif k=='rtable':
+                b.inputs['Roughness'].default_value=0.35
+            elif k in ('ldeskR','ldeskL') and b.inputs['Metallic'].default_value<0.2:
+                b.inputs['Roughness'].default_value=0.55; fabric_bump(m, 2500, 0.05)
+            elif k=='vblind':
+                b.inputs['Roughness'].default_value=0.95; b.inputs['Sheen Weight'].default_value=0.4; fabric_bump(m, 800, 0.3)
+            elif k=='counter' and c[0]>0.9:
+                b.inputs['Roughness'].default_value=0.15
+            elif k=='ceil8' and b.inputs['Metallic'].default_value>0.3:
+                b.inputs['Base Color'].default_value=lin((0.80,0.60,0.30)); b.inputs['Roughness'].default_value=0.28; b.inputs['Metallic'].default_value=1.0
+                b.inputs['Emission Strength'].default_value=0.0
             elif k=='rug':
                 b.inputs['Base Color'].default_value=lin((0.72,0.66,0.57)); b.inputs['Roughness'].default_value=1.0
                 b.inputs['Sheen Weight'].default_value=1.0; fabric_bump(m, 400, 0.9)
@@ -106,3 +129,28 @@ if bed:
     for sy in (-1,1):
         soft('pillow',(head_x-headsign*0.32,cy+sy*W/4,top+0.07),(0.4,W/2-0.08,0.13),sheet,3,0.02,0.05,(0,math.radians(-headsign*12),0))
     soft('throw',((x0 if headsign>0 else x1)+headsign*0.28,cy,top+0.095),(0.42,W+0.1,0.035),throw,3,0.01,0.015)
+
+# ---- 縦型ブラインド：昼間なので羽根を開いた状態にする ----
+for o in furn.get('vblind',[]):
+    d=o.dimensions
+    if d.z>1.0 and max(d.x,d.y)<0.12: o.rotation_mode='XYZ'; o.rotation_euler.z+=math.radians(55)
+# ---- シーリングライト：棒の下面の光を少し強め、部屋を照らす光も置く ----
+CEIL_FURN=list(furn.get('ceil8',[]))
+if CEIL_FURN:
+    (a0,b0,c0),(a1,b1,c1)=world_bbox(CEIL_FURN)
+    l=bpy.data.lights.new('ceil8','AREA'); l.shape='DISK'; l.size=0.8; l.energy=60; l.color=(1,0.9,0.78)
+    o=bpy.data.objects.new('ceil8L',l); sc.collection.objects.link(o); o.location=((a0+a1)/2,(b0+b1)/2,c0-0.02)
+    CEIL_FURN.append(o)
+
+# ---- スタンドミラー：鏡面は完全な鏡に、壁の光の板は隠して、裏のLEDの光で壁を照らす ----
+for o in furn.get('mirror',[]):
+    j=int(o.name.split('_')[-1].split('.')[0])
+    if j==2:
+        mm,b=principled('mirror_glass',[0.9,0.9,0.9,1],0.0,**{'Metallic':1.0}); o.data.materials.clear(); o.data.materials.append(mm)
+    elif j==3:
+        (a0,b0,c0),(a1,b1,c1)=world_bbox([o]); o.hide_render=True
+        cx,cy=(a0+a1)/2,(b0+b1)/2
+        for zz,sz in ((0.75,0.6),(1.45,0.5)):
+            l=bpy.data.lights.new('led','AREA'); l.shape='RECTANGLE'; l.size=0.6; l.size_y=sz*1.4; l.energy=25; l.color=(1,0.92,0.8)
+            lo=bpy.data.objects.new('led',l); sc.collection.objects.link(lo); lo.location=(cx,cy+0.06,zz)
+            lo.rotation_euler=(math.radians(-90),0,0)   # 壁（南）に向ける

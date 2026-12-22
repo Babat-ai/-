@@ -2,7 +2,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1000,height:700}});
 const PK='/tmp/claude-0/s/114015178103/scratchpad/bl/pkg/package/examples/jsm/';
 await p.route('**/build/three.module.js',r=>r.fulfill({path:'lib/three.module.js',contentType:'text/javascript'}));
-await p.route('**/OrbitControls.js',r=>r.fulfill({path:'lib/Orbit.js',contentType:'text/javascript'}));
+await p.route('**/objects/Reflector.js',r=>r.fulfill({path:'lib/Reflector.js',contentType:'text/javascript'}));await p.route('**/OrbitControls.js',r=>r.fulfill({path:'lib/Orbit.js',contentType:'text/javascript'}));
 await p.route('**/exporters/GLTFExporter.js',r=>r.fulfill({path:PK+'exporters/GLTFExporter.js',contentType:'text/javascript'}));
 await p.route('**/utils/TextureUtils.js',r=>r.fulfill({path:PK+'utils/TextureUtils.js',contentType:'text/javascript'}));
 await p.route('**/fonts.g*/**',r=>r.abort());
