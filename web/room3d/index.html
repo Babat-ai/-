@@ -226,7 +226,19 @@ sun.shadow.bias = -0.0005;
 scene.add(sun);
 
 const std = c => new THREE.MeshStandardMaterial({color:c, roughness:0.85});
-const wallMat = std(0xf6f5f1);
+// 壁：白いクロス（壁紙）。近くで見ると分かる程度の細かいムラを、位置から計算して付ける
+const wallMat = std(0xf4f2ed);
+wallMat.onBeforeCompile = sh => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
+    .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vWP;
+float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+    .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.985 + 0.03 * (0.6 * vn(vWP * 90.0) + 0.4 * vn(vWP * 9.0));');
+};
 const glassMat = new THREE.MeshStandardMaterial({color:0x9fcbe6, transparent:true, opacity:0.32, depthWrite:false});
 function mesh(geo, mat, x, y, z, shadow = true){
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
@@ -246,12 +258,54 @@ function label(text){
 }
 // mm の長方形 → 3D の中心と大きさ（m）
 function R3(x0, y0, x1, y1){ const [a, b] = P(x0, y0), [c, d] = P(x1, y1); return {x:(a + c) / 2, z:(b + d) / 2, w:Math.abs(c - a), d:Math.abs(d - b)}; }
+// フローリング：白っぽいオーク調。板は幅150mm・東西方向（窓に向かう向き）で、継ぎ目は不揃い
+const PLANK = 2.4;   // テクスチャ1枚が表す大きさ（m）
+function floorTex(){
+  const N = 2048, px = N / 2400, c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d'); let seed = 5;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rows = 16, rh = N / rows;
+  for (let r = 0; r < rows; r++){
+    let pos = -rnd() * 1500 * px;
+    while (pos < N){
+      const len = (900 + rnd() * 900) * px, v = rnd();
+      const base = [236 + v * 8 - 4, 228 + v * 8 - 4, 216 + v * 9 - 4].map(Math.round);
+      const draw = ox => {
+        const y0 = r * rh, x0 = pos + ox;
+        x.fillStyle = `rgb(${base})`; x.fillRect(x0, y0, len, rh);
+        // 木目：板の向きに沿った細い線を、ゆるく波打たせて描く
+        for (let k = 0; k < 26; k++){
+          const yy = y0 + rnd() * rh, amp = 2 + rnd() * 5, ph = rnd() * 6, fr = 0.004 + rnd() * 0.01, a = 0.05 + rnd() * 0.12;
+          x.strokeStyle = `rgba(${150 + rnd() * 30 | 0},${128 + rnd() * 25 | 0},${105 + rnd() * 20 | 0},${a})`; x.lineWidth = 0.6 + rnd() * 1.6;
+          x.beginPath(); for (let t = 0; t <= len; t += 12) x.lineTo(x0 + t, Math.min(y0 + rh - 1, Math.max(y0 + 1, yy + amp * Math.sin(t * fr + ph)))); x.stroke();
+        }
+        for (let k = 0; k < 3; k++){ x.fillStyle = `rgba(255,252,246,${0.08 + rnd() * 0.08})`; x.fillRect(x0 + rnd() * len, y0 + rnd() * rh * 0.7, 80 + rnd() * 300, 6 + rnd() * 20); }
+        x.fillStyle = 'rgba(120,100,85,.28)'; x.fillRect(x0, y0, 1.5, rh);   // 板の端の継ぎ目
+      };
+      draw(0); if (pos + len > N) draw(-N);   // 右端からはみ出した分は左へ回して、継ぎ目なく繰り返す
+      pos += len;
+    }
+    x.fillStyle = 'rgba(120,100,85,.22)'; x.fillRect(0, r * rh, N, 1.5);   // 板の長い辺の継ぎ目
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+const floorMat = new THREE.MeshStandardMaterial({map:floorTex(), roughness:0.55});
+// 床の板を部屋ごとにばらばらに貼らず、家全体で1枚の床がつながるよう、テクスチャの座標を位置(m)から決める
+function floorPiece(r, mat){
+  const geo = new THREE.PlaneGeometry(r.w, r.d); geo.rotateX(-Math.PI / 2);
+  if (mat === floorMat){
+    const p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + r.x) / PLANK, -(p.getZ(i) + r.z) / PLANK);
+  }
+  const m = mesh(geo, mat, r.x, 0, r.z, false); return m;
+}
 for (const rm of rooms){
   const r = R3(...rm.r);
-  floorG.add(mesh(new THREE.BoxGeometry(r.w, 0.02, r.d), std(rm.c), r.x, -0.01, r.z, false));
+  floorG.add(floorPiece(r, rm.c === WOOD ? floorMat : std(rm.c)));
   const l = label(rm.n); l.scale.setScalar(Math.min(1, r.w / 1.7)); l.position.set(r.x, 0.012, r.z); floorG.add(l);
 }
-for (const o of OPEN){ const r = R3(...o); floorG.add(mesh(new THREE.BoxGeometry(r.w, 0.02, r.d), std(WOOD), r.x, -0.01, r.z, false)); }
+for (const o of OPEN){ const r = R3(...o); floorG.add(floorPiece(r, floorMat)); }
 
 // 壁（高さを切り替えられるよう関数で作り直す）
 const wallG = new THREE.Group(); scene.add(wallG);
