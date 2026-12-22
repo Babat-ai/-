@@ -197,6 +197,7 @@ const CAT = {
   eggG:{n:'エッグチェア(ファブリック グレー)',k:'egg',w:54,d:55,h:79,c:0x8b8c8f},
   eggD:{n:'エッグチェア(ファブリック ダークグレー)',k:'egg',w:54,d:55,h:79,c:0x4a4b4f},
   art:{n:'タイルアート(グレーの幾何学・60×120)',k:'art',w:60,d:3,h:120,c:0x8a8784,lift:100,ceil:true},
+  art2:{n:'アート(黒地に金の放射・50×70)',k:'art',w:50,d:4,h:70,c:0x1c1c1c,lift:110,ceil:true,tex:'burst'},
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
   side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
@@ -204,7 +205,7 @@ const CAT = {
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const SAMPLE = () => [
-  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'art', ...xy(800, 2735), rot:0}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
+  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'art2', ...xy(NAN.x1 - 20, yN2 - 710), rot:-90}, {k:'art', ...xy(800, 2735), rot:0}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'rtable', ...xy(1150, 1200), rot:180},
   {k:'eggG', ...xy(3700, 600), rot:90}, {k:'eggD', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
@@ -878,8 +879,8 @@ function build(it){
   } else if (def.k === 'art'){
     // 壁に掛けるタイルの絵：30cm角のタイル8枚（横2×縦4）に、グレーの三角形と斜めの面を組み合わせた幾何学模様
     const L = def.lift / 100;
-    B(w, h, d * 0.8, 0, L + h / 2, -d * 0.1, std(0x6f6c69));
-    g.add(mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({map:artTex(), roughness:0.6}), 0, L + h / 2, d / 2 - 0.001, false));
+    B(w, h, d * 0.8, 0, L + h / 2, -d * 0.1, std(def.c));
+    g.add(mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({map:def.tex === 'burst' ? burstTex() : artTex(), roughness:0.6, metalness:def.tex === 'burst' ? 0.25 : 0}), 0, L + h / 2, d / 2 - 0.001, false));
     g.userData.ceil = true; g.visible = ceilH > 2;
   } else if (def.k === 'rug'){
     const rm = def.tex === 'wave' ? new THREE.MeshStandardMaterial({map:waveTex(), roughness:0.97}) : m;
@@ -942,6 +943,25 @@ function concreteTex(){
   for (let i = 0; i < 500; i++){ x.fillStyle = `rgba(40,40,42,${0.2 + rnd() * 0.4})`; x.beginPath(); x.arc(rnd() * N, rnd() * N, 0.6 + rnd() * 1.4, 0, 7); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return (concCache = t);
+}
+// 黒地に金の放射のアート：黒い草の織物（グラスクロス）の地に、左端の1点から金色の細い棒が広がる
+let burstCache = null;
+function burstTex(){
+  if (burstCache) return burstCache;
+  const W = 500, H = 700, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); let seed = 17;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = '#1d1d1e'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 900; i++){ const v = 22 + rnd() * 26 | 0; x.strokeStyle = `rgba(${v},${v},${v + 2},.5)`; x.lineWidth = 0.5 + rnd(); const xx = rnd() * W, y0 = rnd() * H; x.beginPath(); x.moveTo(xx, y0); x.lineTo(xx + (rnd() - 0.5) * 2, y0 + 20 + rnd() * 120); x.stroke(); }
+  const cx = -W * 0.06, cy = H * 0.52;
+  for (let i = 0; i < 420; i++){
+    const a = (rnd() - 0.5) * Math.PI * 0.95, len = W * (0.25 + Math.pow(rnd(), 0.7) * 0.75), r0 = W * rnd() * 0.08;
+    const g2 = x.createLinearGradient(cx, cy, cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+    const l = 150 + rnd() * 70 | 0; g2.addColorStop(0, `rgba(${l},${l * 0.82 | 0},${l * 0.55 | 0},.95)`); g2.addColorStop(1, `rgba(${l + 25},${l * 0.88 | 0},${l * 0.62 | 0},.9)`);
+    x.strokeStyle = g2; x.lineWidth = 0.8 + rnd() * 1.8;
+    x.beginPath(); x.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); x.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (burstCache = t);
 }
 // タイルアートの絵（写真を見ながら、三角形と斜めの面を描いて似せる）。座標は幅1×高さ2
 let artCache = null;
@@ -1074,7 +1094,7 @@ try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 // 初めて開いた人は最新のサンプル配置から始めるので、下の「1回だけの置き換え」は全部済んだことにする
 if (!Array.isArray(items)){
   items = SAMPLE();
-  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
+  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
 }
 // カウチソファを、2Pソファ＋オットマンに置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-2p')){
@@ -1163,6 +1183,14 @@ try { if (!localStorage.getItem('room3d-art')){
     items.push({id, k:'art', w:60, d:3, h:120, rot:0, ...xy(800, 2735)});
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-art', '1');
+} } catch(e){}
+// 納戸のベッドの頭の上の壁に、黒地に金の放射のアート(50×70)を掛ける（1回だけ）
+try { if (!localStorage.getItem('room3d-art2')){
+  if (!items.some(i => i.k === 'art2')){
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k:'art2', w:50, d:4, h:70, rot:-90, ...xy(NAN.x1 - 20, yN2 - 710)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-art2', '1');
 } } catch(e){}
 // ローテーブルをラグの中央(1150, 1200)に寄せる（1回だけ）
 try { if (!localStorage.getItem('room3d-lowc')){
