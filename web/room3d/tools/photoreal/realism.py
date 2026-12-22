@@ -4,6 +4,7 @@ random.seed(3)
 def nodes_of(m): return m.node_tree.nodes, m.node_tree.links
 def bsdf(m): return m.node_tree.nodes.get('Principled BSDF')
 def lin(c): return list(c[:3])+[1]
+def has_tex(m): return bool(m and m.use_nodes and any(n.type=='TEX_IMAGE' for n in m.node_tree.nodes))
 
 def wood_mat(name, base, scale=1.0, rough=0.45):
     m,b=principled(name, lin(base), rough); N,L=nodes_of(m)
@@ -53,7 +54,7 @@ for o in bpy.data.objects:
 done=set()
 for k,objs in furn.items():
     for o in objs:
-        if k not in ('monstera','rug','rugwave','sbase','sback','scorner','vblind','ceil8','rtable','mirror','eggG','eggD'): round_edges(o, 0.012 if k in ('sofa2p','ottoman','bedD') else 0.004)
+        if k not in ('monstera','rug','rugwave','rugblk','rugrnd','sticks','guitar','gpc','sbase','sback','scorner','vblind','ceil8','track','rtable','mirror','eggG','eggD','art','art2'): round_edges(o, 0.012 if k in ('sofa2p','ottoman','bedD') else 0.004)
         for s in o.material_slots:
             m=s.material
             if not m or m.name in done or not bsdf(m): continue
@@ -68,6 +69,18 @@ for k,objs in furn.items():
                 fabric_bump(m, 1300, 0.22)
             elif k in ('eggG','eggD') and c[0]>0.02:
                 b.inputs['Roughness'].default_value=0.95; b.inputs['Sheen Weight'].default_value=0.5; fabric_bump(m, 1100, 0.25)
+            elif k in ('rugblk','rugrnd'):
+                b.inputs['Roughness'].default_value=1.0; b.inputs['Sheen Weight'].default_value=0.6; fabric_bump(m, 450, 0.7)
+            elif k in ('art','art2'):
+                b.inputs['Roughness'].default_value=0.55 if k=='art' else 0.4
+            elif k=='sticks' and b.inputs['Alpha'].default_value<0.9:
+                b.inputs['Alpha'].default_value=1.0; b.inputs['Transmission Weight'].default_value=1.0; b.inputs['Roughness'].default_value=0.02
+            elif k=='guitar' and has_tex(m):
+                b.inputs['Roughness'].default_value=0.12; b.inputs['Coat Weight'].default_value=1.0
+            elif k=='fridge2':
+                b.inputs['Roughness'].default_value=0.25; b.inputs['Metallic'].default_value=0.7
+            elif k in ('imac','monitor','gpc') and b.inputs['Metallic'].default_value>0.4:
+                b.inputs['Roughness'].default_value=0.25
             elif k=='rugwave':
                 b.inputs['Roughness'].default_value=1.0; b.inputs['Sheen Weight'].default_value=0.7; fabric_bump(m, 500, 0.6)
             elif k=='rtable' and b.inputs['Alpha'].default_value<0.9:
@@ -95,6 +108,8 @@ for k,objs in furn.items():
                 inv=N.new('ShaderNodeMath'); inv.operation='SUBTRACT'; inv.inputs[0].default_value=1.0
                 L.new(br.outputs['Fac'],inv.inputs[1]); L.new(inv.outputs[0],b.inputs['Alpha'])
                 b.inputs['Base Color'].default_value=lin((0.22,0.23,0.24))
+            elif k=='bedD' and has_tex(m):
+                b.inputs['Roughness'].default_value=0.85; fabric_bump(m, 300, 0.1)
             elif k in ('low','stool','side') or (k=='bedD' and c[0]<0.6) or (k=='tvslat' and 0.15<c[0]<0.4):
                 nm=wood_mat('wood_'+m.name, (c[0],c[1],c[2]), 1.0, 0.5); s.material=nm
             elif k=='tvslat' and c[0]<0.03:
@@ -111,7 +126,7 @@ for k,objs in furn.items():
 # ---- ベッドを作り直す：マットレス＋掛け布団＋枕＋足元のスロー ----
 bed=furn.get('bedD',[])
 if bed:
-    white=[o for o in bed if bsdf(o.active_material) and bsdf(o.active_material).inputs['Base Color'].default_value[0]>0.8]
+    white=[o for o in bed if bsdf(o.active_material) and not has_tex(o.active_material) and bsdf(o.active_material).inputs['Base Color'].default_value[0]>0.8]
     woods=[o for o in bed if o not in white]
     (x0,y0,z0),(x1,y1,z1)=world_bbox(white); top=z1
     for o in white: o.hide_render=True
@@ -127,7 +142,7 @@ if bed:
     soft('duvet',(dc,cy,top+0.03),(dl,W+0.08,0.09),linen,3,0.03,0.04)
     soft('fold',(dc+headsign*(dl/2-0.12),cy,top+0.085),(0.26,W+0.06,0.05),linen,3,0.015,0.02)
     for sy in (-1,1):
-        soft('pillow',(head_x-headsign*0.32,cy+sy*W/4,top+0.07),(0.4,W/2-0.08,0.13),sheet,3,0.02,0.05,(0,math.radians(-headsign*12),0))
+        soft('pillow',((x1 if headsign>0 else x0)-headsign*0.26,cy+sy*W/4,top+0.07),(0.4,W/2-0.08,0.13),sheet,3,0.02,0.05,(0,math.radians(-headsign*12),0))
     soft('throw',((x0 if headsign>0 else x1)+headsign*0.28,cy,top+0.095),(0.42,W+0.1,0.035),throw,3,0.01,0.015)
 
 # ---- 縦型ブラインド：昼間なので羽根を開いた状態にする ----
@@ -135,9 +150,9 @@ for o in furn.get('vblind',[]):
     d=o.dimensions
     if d.z>1.0 and max(d.x,d.y)<0.12: o.rotation_mode='XYZ'; o.rotation_euler.z+=math.radians(55)
 # ---- シーリングライト：棒の下面の光を少し強め、部屋を照らす光も置く ----
-CEIL_FURN=list(furn.get('ceil8',[]))
-if CEIL_FURN:
-    (a0,b0,c0),(a1,b1,c1)=world_bbox(CEIL_FURN)
+CEIL_FURN=list(furn.get('ceil8',[]))+list(furn.get('track',[]))
+if furn.get('ceil8'):
+    (a0,b0,c0),(a1,b1,c1)=world_bbox(furn['ceil8'])
     l=bpy.data.lights.new('ceil8','AREA'); l.shape='DISK'; l.size=0.8; l.energy=60; l.color=(1,0.9,0.78)
     o=bpy.data.objects.new('ceil8L',l); sc.collection.objects.link(o); o.location=((a0+a1)/2,(b0+b1)/2,c0-0.02)
     CEIL_FURN.append(o)

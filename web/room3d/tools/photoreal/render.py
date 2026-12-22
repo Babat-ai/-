@@ -64,9 +64,16 @@ for ob in bpy.data.objects:
         if mat and mat.use_nodes:
             b=mat.node_tree.nodes.get('Principled BSDF'); col=b.inputs['Base Color'].default_value
             dims=ob.dimensions
-            if min(dims)<1e-4 and len(ob.data.vertices)==4:   # 天井（下向きの板）
+            if dims.z<1e-4 and len(ob.data.vertices)==4:   # 天井（下向きの水平な板）。壁に貼った薄い板（クロス）は除く
                 ob.data.materials.clear(); ob.data.materials.append(CEIL); ceilings.append(ob); continue
-            if col[0]>0.88 and col[1]>0.88 and col[2]>0.85 and abs(col[0]-0.92)<0.06:
+            has_tex=any(nd.type=='TEX_IMAGE' for nd in mat.node_tree.nodes)
+            if has_tex:                                   # 木目の扉・タイル調クロスなど：絵はそのまま、少しつやを抑える
+                b.inputs['Roughness'].default_value=max(b.inputs['Roughness'].default_value,0.45)
+            elif b.inputs['Metallic'].default_value>0.3:  # ステンレス・クローム
+                b.inputs['Roughness'].default_value=min(b.inputs['Roughness'].default_value,0.3)
+            elif b.inputs['Roughness'].default_value<0.3: # 人造大理石の天板・黒いガラス：つやを残す
+                pass
+            elif col[0]>0.88 and col[1]>0.88 and col[2]>0.85 and abs(col[0]-0.92)<0.06:
                 ob.data.materials.clear(); ob.data.materials.append(PLASTER)
             else:
                 b.inputs['Roughness'].default_value=min(b.inputs['Roughness'].default_value,0.5)
@@ -135,9 +142,10 @@ sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High 
 sc.render.resolution_x=RES; sc.render.resolution_y=int(RES*2/3); sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=92
 cd=bpy.data.cameras.new('cam'); cam=bpy.data.objects.new('cam',cd); sc.collection.objects.link(cam); sc.camera=cam
 VIEW={
+ 'ldk_tv':((2000,2680,1.3),(1500,0,1.05),15),
  'ldk_window':((3850,1450,1.35),(0,1250,1.0),16),
  'ldk_kitchen':((700,1300,1.4),(5400,1350,0.95),17),
- 'you':((2700,2450,1.45),(1500,4400,0.75),15),
+ 'you':((3000,3000,1.55),(1500,4470,0.75),15),
  'nando':((6450,2550,1.5),(9000,4300,0.45),15),
  'over':((5600,-3600,13.5),(5600,2200,0),30),
 }
