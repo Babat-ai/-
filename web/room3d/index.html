@@ -182,6 +182,7 @@ const CAT = {
   desk:{n:'デスク',k:'table',w:120,d:60,h:72,c:0xa27e5c},
   shelf:{n:'本棚',k:'box',w:80,d:30,h:180,c:0xc4a682},
   counter:{n:'カウンター W1200(オープン＋引出し)',k:'counter',w:120,d:49,h:95,c:0xf3f3f1},
+  fridge2:{n:'冷蔵庫 2ドア(シルバー)',k:'fridge2',w:49,d:56,h:143,c:0xb9bcbf},
   fridge:{n:'冷蔵庫',k:'box',w:60,d:66,h:170,c:0xdfe3e6},
   washer:{n:'洗濯機',k:'box',w:60,d:60,h:100,c:0xf2f2f2},
   rugwave:{n:'ラグ(グレー・ウェーブ柄)',k:'rug',w:190,d:133,h:1,c:0xffffff,tex:'wave'},
@@ -207,7 +208,7 @@ const SAMPLE = () => [
   {k:'eggG', ...xy(3700, 600), rot:90}, {k:'eggD', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
   {k:'side', ...xy(3050, 1500), rot:-90}, {k:'ldeskR', ...xy(1265, yN - 400), rot:0}, {k:'ldeskL', ...xy(2565, yN - 400), rot:0}, {k:'gchair', ...xy(1090, yN - 900), rot:180},
-  {k:'fridge', ...xy(K.wall - 330, 330), rot:-90}, {k:'counter', ...xy(K.wall - 245, 1240), rot:-90}, {k:'washer', ...xy(10360, UB.d - 320), rot:180},
+  {k:'fridge2', ...xy(K.wall - 300, 390), rot:-90}, {k:'counter', ...xy(K.wall - 245, 1240), rot:-90}, {k:'washer', ...xy(10360, UB.d - 320), rot:180},
 ].map((o, i) => ({id:i+1, w:CAT[o.k].w, d:CAT[o.k].d, h:CAT[o.k].h, ...o}));
 function xy(x, y){ const [a, b] = P(x, y); return {x:a, z:b}; }
 
@@ -848,6 +849,17 @@ function build(it){
       g.add(mesh(new THREE.TubeGeometry(curve, 64, 0.0065, 8), steel, 0, 0, 0));
     }
     B(0.3, 0.012, 0.012, 0, 0.43, 0.12, steel); B(0.26, 0.012, 0.012, 0, 0.43, -0.08, steel);   // 座面の下の受け
+  } else if (def.k === 'fridge2'){
+    // 2ドア冷蔵庫：ヘアライン調のシルバー。上が冷蔵室、下が冷凍室で、間の黒い帯に手を掛ける溝がある
+    const met = new THREE.MeshStandardMaterial({color:0xd3d6d9, roughness:0.32, metalness:0.45, envMap:metalEnv(), envMapIntensity:1.3});
+    const side = new THREE.MeshStandardMaterial({color:0xc4c7ca, roughness:0.45, metalness:0.35, envMap:metalEnv(), envMapIntensity:1.0});
+    const band = std(0x2a2b2d), foot = 0.02, gap = 0.004, split = 0.53 * h;
+    B(w - 0.004, h - foot, d - 0.04, 0, foot + (h - foot) / 2, -0.02, side);
+    const door = (y0, y1) => g.add(mesh(softBox(w, y1 - y0, 0.04, 0.008), met, 0, (y0 + y1) / 2, d / 2 - 0.02));
+    door(split + 0.02, h); door(foot + gap, split - 0.02);
+    B(w - 0.01, 0.036, 0.03, 0, split, d / 2 - 0.022, band);                     // 真ん中の黒い帯
+    B(w - 0.06, 0.008, 0.012, 0, split - 0.012, d / 2 - 0.004, std(0x111111));   // 手を掛ける溝
+    for (const sx of [-1, 1]) B(0.03, foot, 0.03, sx * (w / 2 - 0.04), foot / 2, d / 2 - 0.06, band);
   } else if (def.k === 'rug'){
     const rm = def.tex === 'wave' ? new THREE.MeshStandardMaterial({map:waveTex(), roughness:0.97}) : m;
     g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), rm, 0, 0.006, 0, false));
@@ -994,7 +1006,7 @@ try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 // 初めて開いた人は最新のサンプル配置から始めるので、下の「1回だけの置き換え」は全部済んだことにする
 if (!Array.isArray(items)){
   items = SAMPLE();
-  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
+  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
 }
 // カウチソファを、2Pソファ＋オットマンに置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-2p')){
@@ -1066,6 +1078,15 @@ try { if (!localStorage.getItem('room3d-egg')){
     [['eggG', 600], ['eggD', 1200]].forEach(([k, y], j) => { const o = st[j]; items.push({id:++id, k, w:54, d:55, h:79, rot:o ? o.rot : 90, ...(o ? {x:o.x, z:o.z} : xy(3700, y))}); });
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-egg', '1');
+} } catch(e){}
+// 冷蔵庫を、購入する2ドア冷蔵庫(幅49×奥行55.8×高さ142.9)に入れ替える（1回だけ）
+try { if (!localStorage.getItem('room3d-fridge2')){
+  if (!items.some(i => i.k === 'fridge2')){
+    const old = items.find(i => i.k === 'fridge'); items = items.filter(i => i.k !== 'fridge');
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k:'fridge2', w:49, d:56, h:143, rot:old ? old.rot : -90, ...xy(K.wall - 300, 390)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-fridge2', '1');
 } } catch(e){}
 // ローテーブルをラグの中央(1150, 1200)に寄せる（1回だけ）
 try { if (!localStorage.getItem('room3d-lowc')){
