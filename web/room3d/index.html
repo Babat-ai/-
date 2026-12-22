@@ -192,7 +192,7 @@ const CAT = {
 };
 const SAMPLE = () => [
   {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'rugwave', ...xy(1150, 1200), rot:0},
-  {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'low', ...xy(1000, 1250), rot:0},
+  {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'low', ...xy(1150, 1200), rot:0},
   {k:'stool', ...xy(3700, 600), rot:90}, {k:'stool', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
   {k:'side', ...xy(3050, 1500), rot:-90}, {k:'marble', ...xy(2425, yN - 225), rot:0}, {k:'gchair', ...xy(2425, yN - 820), rot:180},
@@ -713,6 +713,11 @@ try { if (!localStorage.getItem('room3d-2p')){
     const lamp = items.find(i => i.k === 'lamp'); if (lamp) Object.assign(lamp, xy(2450, 2550));
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-2p', '1');
+} } catch(e){}
+// ローテーブルをラグの中央(1150, 1200)に寄せる（1回だけ）
+try { if (!localStorage.getItem('room3d-lowc')){
+  for (const it of items) if (it.k === 'low') Object.assign(it, xy(1150, 1200));
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-lowc', '1');
 } } catch(e){}
 // 仮のラグを、購入したウェーブ柄のラグ(190×133)に置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-rugwave')){
