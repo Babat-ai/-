@@ -25,6 +25,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Zen Kaku Got
 .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;pointer-events:auto}
 .seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:14px;padding:0 12px;min-height:38px;border-radius:7px;cursor:pointer}
 .seg button.on{background:var(--acc);color:var(--accInk)}
+.dimmer{align-items:center;gap:8px;padding:0 12px;min-height:38px;font-size:14px}
+.dimmer input{width:120px;accent-color:var(--acc)}.dimmer span{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 .hint{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--sub);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:4px 10px;border-radius:8px;pointer-events:none}
 aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 18px 28px}
 h2{font-size:15px;margin:18px 0 8px}h2:first-child{margin-top:0}
@@ -59,6 +61,8 @@ ul.list .num{white-space:nowrap;color:var(--sub)}
       <h1>新居 3D レイアウト</h1>
       <div class="seg" id="views"><button data-v="persp" class="on">斜め</button><button data-v="top">真上</button><button data-v="eye">目線</button></div>
       <div class="seg" id="walls"><button data-h="1" class="on">壁を低く</button><button data-h="2.45">実際の高さ（天井2.45m）</button></div>
+      <div class="seg" id="time"><button data-t="day" class="on">昼</button><button data-t="night">夜</button></div>
+      <label class="seg dimmer" title="天井のシーリングライトと鏡のLEDの明るさ">照明<input id="dimmer" type="range" min="0" max="100" step="5" value="70" aria-label="照明の明るさ"><span id="dimv">70%</span></label>
     </div>
     <div class="hint">背景ドラッグで回転・ホイール/ピンチで拡大・家具はドラッグで移動（R で回転）</div>
   </div>
@@ -226,7 +230,7 @@ const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(45, 1, 0.05, 200);
 const controls = new OrbitControls(cam, renderer.domElement);
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
-scene.add(new THREE.HemisphereLight(0xffffff, 0xd8cfc2, 1.6));
+const hemi = new THREE.HemisphereLight(0xffffff, 0xd8cfc2, 1.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff4e6, 1.6);
 sun.position.set(-8, 14, 6); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -778,7 +782,7 @@ function build(it){
   } else if (def.k === 'ceil8'){
     // 天井付けの照明：中央の丸い台座から、ゴールドの細い棒8本が風車のように広がる。棒の下面が光る
     const L = def.lift / 100, gold = new THREE.MeshStandardMaterial({color:def.c, roughness:0.35, metalness:0.45, emissive:0x3a2a10});
-    const glow = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xfff0d8, emissiveIntensity:2.2});
+    const glow = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xfff0d8, emissiveIntensity:2.2 * LIGHT.dim}); glow.userData.glow = 2.2;
     const top = L + h, cyl = (r, hh, y, mt) => g.add(mesh(new THREE.CylinderGeometry(r, r, hh, 32), mt, 0, y, 0, false));
     cyl(0.12, 0.025, top - 0.0125, gold); cyl(0.045, 0.04, top - 0.045, gold);
     const len = Math.min(w, d) * 0.49, off = 0.11;
@@ -792,7 +796,7 @@ function build(it){
       const rx = -sa * off * 0.9, rz = ca * off * 0.9, rh = top - 0.025 - y;
       g.add(mesh(new THREE.CylinderGeometry(0.004, 0.004, rh, 8), gold, rx, y + rh / 2, rz, false)); // 吊りの細い棒
     }
-    const pl = new THREE.PointLight(0xfff0dc, 1.6, 5, 1.6); pl.position.set(0, top - 0.2, 0); g.add(pl);
+    const pl = new THREE.PointLight(0xfff0dc, 1, 7, 1.4); pl.position.set(0, top - 0.2, 0); pl.userData.room = true; pl.intensity = roomLampPower(); g.add(pl);
     g.userData.ceil = true; g.visible = ceilH > 2;
   } else if (def.k === 'rtable'){
     // 丸いセンターテーブル：ブロンズのガラス天板Ø70＋黒い縁、白い縦溝の引出し付きドラムØ50、黒い細い脚3本
@@ -846,7 +850,7 @@ function build(it){
     const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d');
     x.filter = 'blur(22px)'; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(78, 470); x.lineTo(78, 140); x.arc(128, 140, 50, Math.PI, 0); x.lineTo(178, 470); x.closePath(); x.fill();
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(w * 2.6, h * 1.45), new THREE.MeshBasicMaterial({map:tex, color:0xfff1dc, transparent:true, opacity:0.85, blending:THREE.AdditiveBlending, depthWrite:false}));
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(w * 2.6, h * 1.45), new THREE.MeshBasicMaterial({map:tex, color:0xfff1dc, transparent:true, opacity:0.85 * LIGHT.dim, blending:THREE.AdditiveBlending, depthWrite:false})); halo.material.userData.halo = 0.85;
     halo.position.set(0, h * 0.58, -d / 2 + 0.004); halo.raycast = () => {}; halo.name = 'mirrorHalo';
     halo.userData.ceil = true; halo.visible = ceilH > 2; g.add(halo);
   } else if (def.k === 'egg'){
@@ -904,6 +908,27 @@ function softBox(w, h, d, r){
     if (dl.lengthSq() > 0) dl.setLength(r); c.add(dl); p.setXYZ(i, c.x, c.y, c.z);
   }
   geo.computeVertexNormals(); return geo;
+}
+
+// ===== 調光：昼／夜の切り替えと、照明（シーリングライト・鏡のLED）の明るさ 0〜100% =====
+const LIGHT = {night:false, dim:0.7};
+try { Object.assign(LIGHT, JSON.parse(localStorage.getItem('room3d-light')) || {}); } catch(e){}
+// 部屋を照らす光の強さ：夜は照明だけが頼りなので強く、昼は日差しがあるので控えめ
+function roomLampPower(){ return (LIGHT.night ? 9 : 1.6) * LIGHT.dim; }
+function applyLight(){
+  sun.intensity = LIGHT.night ? 0 : 1.6;
+  hemi.intensity = LIGHT.night ? 0.06 + 0.75 * LIGHT.dim : 1.6;
+  hemi.color.set(LIGHT.night ? 0xffe2bf : 0xffffff);     // 夜は電球色の光が回り込む
+  scene.background = LIGHT.night ? new THREE.Color(0x0d1320) : null;
+  furnG.traverse(o => {
+    if (o.isLight && o.userData.room) o.intensity = roomLampPower();
+    const m = o.material; if (!m) return;
+    if (m.userData.glow) m.emissiveIntensity = m.userData.glow * LIGHT.dim;
+    if (m.userData.halo) m.opacity = m.userData.halo * LIGHT.dim * (LIGHT.night ? 1.3 : 1);
+  });
+  document.querySelectorAll('#time button').forEach(b => b.classList.toggle('on', (b.dataset.t === 'night') === LIGHT.night));
+  const v = Math.round(LIGHT.dim * 100); document.getElementById('dimmer').value = v; document.getElementById('dimv').textContent = v + '%';
+  try { localStorage.setItem('room3d-light', JSON.stringify(LIGHT)); } catch(e){}
 }
 
 // 金属や鏡面の映り込み用の、部屋っぽい環境（金属の材質だけに使う）
@@ -1320,6 +1345,8 @@ function view(v){
   const V = VIEWS[v]; cam.position.set(...V.p); controls.target.set(...V.t); controls.update();
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
 }
+$('time').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; LIGHT.night = b.dataset.t === 'night'; applyLight(); });
+$('dimmer').addEventListener('input', e => { LIGHT.dim = +e.target.value / 100; applyLight(); });
 $('views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) view(b.dataset.v); });
 $('walls').addEventListener('click', e => {
   const b = e.target.closest('[data-h]'); if (!b) return; buildWalls(+b.dataset.h);
@@ -1332,7 +1359,7 @@ const ro = new ResizeObserver(() => {
   cam.aspect = w / h; cam.updateProjectionMatrix();
 });
 ro.observe(stage);
-buildWalls(1); redrawAll(); panel(); view('persp');
+buildWalls(1); redrawAll(); applyLight(); panel(); view('persp');
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, cam); });
 }
 </script>
