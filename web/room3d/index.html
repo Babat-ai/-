@@ -189,6 +189,7 @@ const CAT = {
   ldeskL:{n:'L字昇降デスク(左L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:-1},
   ceil8:{n:'シーリングライト(ゴールド・8灯)',k:'ceil8',w:95,d:95,h:12,c:0xd6b26a,lift:233,ceil:true},
   rtable:{n:'丸テーブル(ガラス天板・引出し)',k:'rtable',w:70,d:70,h:45,c:0xf1ede4},
+  vblind:{n:'縦型ブラインド(ダークブラウン)',k:'vblind',w:180,d:10,h:180,c:0x4b4541,lift:22,ceil:true},
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
   side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
@@ -196,7 +197,7 @@ const CAT = {
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const SAMPLE = () => [
-  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
+  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'rtable', ...xy(1150, 1200), rot:180},
   {k:'stool', ...xy(3700, 600), rot:90}, {k:'stool', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
@@ -722,6 +723,18 @@ function build(it){
       const curve = new THREE.CatmullRomCurve3([P3(R - 0.01, h - 0.01), P3(R - 0.025, 0.08), P3(R - 0.04, 0.012), P3(R - 0.1, 0.008), P3(dr - 0.06, 0.01), P3(dr - 0.06, y0)]);
       g.add(mesh(new THREE.TubeGeometry(curve, 48, 0.0055, 8), black, 0, 0, 0));
     }
+  } else if (def.k === 'vblind'){
+    // 縦型ブラインド：上のレールから、幅89mmの布のルーバーが少しずつ重なって下がる。下端に重り
+    const L = def.lift / 100, fab = new THREE.MeshStandardMaterial({color:def.c, roughness:0.95, side:THREE.DoubleSide});
+    const rail = std(0xe9e7e2), sw = 0.089, pitch = 0.08, n = Math.max(2, Math.round((w - sw) / pitch) + 1), sl = h - 0.05;
+    B(w + 0.02, 0.045, 0.07, 0, L + h - 0.0225, 0, rail);
+    for (let i = 0; i < n; i++){
+      const sx = -w / 2 + sw / 2 + i * (w - sw) / (n - 1), shade = i % 3 === 0 ? 0.94 : 1;
+      const mt = shade === 1 ? fab : new THREE.MeshStandardMaterial({color:new THREE.Color(def.c).multiplyScalar(shade), roughness:0.95, side:THREE.DoubleSide});
+      const s1 = mesh(new THREE.BoxGeometry(sw, sl, 0.002), mt, sx, L + sl / 2, 0.005); s1.rotation.y = 0.35; g.add(s1);
+      const wt = mesh(new THREE.BoxGeometry(sw - 0.01, 0.012, 0.006), std(0x3c3734), sx, L + 0.006, 0.005, false); wt.rotation.y = 0.35; g.add(wt);
+    }
+    g.userData.ceil = true; g.visible = ceilH > 2;
   } else if (def.k === 'rug'){
     const rm = def.tex === 'wave' ? new THREE.MeshStandardMaterial({map:waveTex(), roughness:0.97}) : m;
     g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), rm, 0, 0.006, 0, false));
@@ -885,6 +898,14 @@ try { if (!localStorage.getItem('room3d-rtable')){
     items.push({id, k:'rtable', w:70, d:70, h:45, rot:180, ...xy(1150, 1200)});
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-rtable', '1');
+} } catch(e){}
+// LDKの掃き出し窓に、縦型ブラインド(180×180)を付ける（1回だけ）
+try { if (!localStorage.getItem('room3d-vblind')){
+  if (!items.some(i => i.k === 'vblind')){
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k:'vblind', w:180, d:10, h:180, rot:90, ...xy(70, 1355)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-vblind', '1');
 } } catch(e){}
 // ローテーブルをラグの中央(1150, 1200)に寄せる（1回だけ）
 try { if (!localStorage.getItem('room3d-lowc')){
