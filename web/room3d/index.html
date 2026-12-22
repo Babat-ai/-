@@ -187,6 +187,7 @@ const CAT = {
   gchair:{n:'デスクチェア(メッシュ)',k:'gchair',w:67,d:67,h:130,c:0xdadad8},
   ldeskR:{n:'L字昇降デスク(右L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:1},
   ldeskL:{n:'L字昇降デスク(左L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:-1},
+  ceil8:{n:'シーリングライト(ゴールド・8灯)',k:'ceil8',w:95,d:95,h:12,c:0xd6b26a,lift:233,ceil:true},
   marble:{n:'大理石調テーブル',k:'marble',w:100,d:45,h:72,c:0xf1efec},
   side:{n:'サイドテーブル',k:'side',w:60,d:45,h:60,c:0x6b4a32},
   lamp:{n:'フロアランプ',k:'lamp',w:25,d:25,h:180,c:0xc9c9c5},
@@ -194,7 +195,7 @@ const CAT = {
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const SAMPLE = () => [
-  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'rugwave', ...xy(1150, 1200), rot:0},
+  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'low', ...xy(1150, 1200), rot:0},
   {k:'stool', ...xy(3700, 600), rot:90}, {k:'stool', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
@@ -257,7 +258,9 @@ const blk = (x0, y0, x1, y1, lo, hi, mat) => {
   if (hi <= lo) return; const r = R3(x0, y0, x1, y1);
   wallG.add(mesh(new THREE.BoxGeometry(r.w, hi - lo, r.d), mat.isMaterial ? mat : std(mat), r.x, (lo + hi) / 2, r.z, mat !== glassMat));
 };
+let ceilH = 1;   // 壁を低くしているときは、天井の照明を隠す
 function buildWalls(H){
+  ceilH = H; if (typeof furnG !== 'undefined') furnG.children.forEach(o => { if (o.userData.ceil) o.visible = H > 2; });
   wallG.clear();
   for (const [x0, y0, x1, y1, k] of W){
     const s = (lo, hi, m) => blk(x0, y0, x1, y1, lo, Math.min(hi, H), m);
@@ -621,6 +624,25 @@ function build(it){
     B(2 * lx, 0.04, 0.05, 0, h - t - 0.035, zm, steel);                            // 横の梁
     B(0.04, 0.02, d - md + 0.2, sd * (w / 2 - rw / 2), h - t - 0.01, zb + md + (d - md) / 2 - 0.1, steel); // 出っ張りの支え
     B(0.14, 0.025, 0.05, -sd * 0.35, h - t - 0.02, zb + md - 0.03, steel);           // 昇降スイッチ
+  } else if (def.k === 'ceil8'){
+    // 天井付けの照明：中央の丸い台座から、ゴールドの細い棒8本が風車のように広がる。棒の下面が光る
+    const L = def.lift / 100, gold = new THREE.MeshStandardMaterial({color:def.c, roughness:0.35, metalness:0.45, emissive:0x3a2a10});
+    const glow = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xfff0d8, emissiveIntensity:2.2});
+    const top = L + h, cyl = (r, hh, y, mt) => g.add(mesh(new THREE.CylinderGeometry(r, r, hh, 32), mt, 0, y, 0, false));
+    cyl(0.12, 0.025, top - 0.0125, gold); cyl(0.045, 0.04, top - 0.045, gold);
+    const len = Math.min(w, d) * 0.49, off = 0.11;
+    for (let i = 0; i < 8; i++){
+      const a = i * Math.PI / 4, ca = Math.cos(a), sa = Math.sin(a), y = top - (i % 2 ? 0.085 : 0.06);
+      const cx = ca * len / 2 - sa * off, cz = sa * len / 2 + ca * off;
+      const bar = new THREE.Group(); bar.position.set(cx, y, cz); bar.rotation.y = -a;
+      bar.add(mesh(new THREE.BoxGeometry(len, 0.022, 0.024), gold, 0, 0, 0, false));
+      bar.add(mesh(new THREE.BoxGeometry(len - 0.01, 0.006, 0.018), glow, 0, -0.013, 0, false));
+      g.add(bar);
+      const rx = -sa * off * 0.9, rz = ca * off * 0.9, rh = top - 0.025 - y;
+      g.add(mesh(new THREE.CylinderGeometry(0.004, 0.004, rh, 8), gold, rx, y + rh / 2, rz, false)); // 吊りの細い棒
+    }
+    const pl = new THREE.PointLight(0xfff0dc, 1.6, 5, 1.6); pl.position.set(0, top - 0.2, 0); g.add(pl);
+    g.userData.ceil = true; g.visible = ceilH > 2;
   } else if (def.k === 'rug'){
     const rm = def.tex === 'wave' ? new THREE.MeshStandardMaterial({map:waveTex(), roughness:0.97}) : m;
     g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), rm, 0, 0.006, 0, false));
@@ -768,6 +790,14 @@ try { if (!localStorage.getItem('room3d-ldesk')){
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-ldesk', '1');
 } } catch(e){}
+// LDKの天井に、ゴールドのシーリングライトを付ける（1回だけ）
+try { if (!localStorage.getItem('room3d-ceil8')){
+  if (!items.some(i => i.k === 'ceil8')){
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k:'ceil8', w:95, d:95, h:12, rot:0, ...xy(1980, 1375)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-ceil8', '1');
+} } catch(e){}
 // ローテーブルをラグの中央(1150, 1200)に寄せる（1回だけ）
 try { if (!localStorage.getItem('room3d-lowc')){
   for (const it of items) if (it.k === 'low') Object.assign(it, xy(1150, 1200));
@@ -866,7 +896,7 @@ let drag = null, down = null;
 stage.addEventListener('pointerdown', e => {
   if (e.target !== canvas) return;
   aim(e); down = [e.clientX, e.clientY];
-  const h = ray.intersectObjects(furnG.children, true)[0];
+  const h = ray.intersectObjects(furnG.children.filter(o => o.visible), true)[0];
   if (!h) return;
   let o = h.object; while (o.parent !== furnG) o = o.parent;
   select(o.userData.id); ray.ray.intersectPlane(floor, hit);
