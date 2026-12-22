@@ -159,6 +159,9 @@ const fixtures = [
 
 // ===== 2. 家具カタログ（cm） =====
 const CAT = {
+  sbase:{n:'200ソファベース',k:'sbase',w:200,d:90,h:44,c:0xb9aa98},
+  sback:{n:'背クッション',k:'sback',w:60,d:47,h:45,c:0xb9aa98,lift:44},
+  scorner:{n:'コーナー背クッション',k:'scorner',w:87,d:87,h:30,c:0xb9aa98,lift:44},
   sofa2p:{n:'2Pソファ(モーブ・ベルベット)',k:'mod',w:150,d:95,h:64,c:0x998e9b,back:2},
   ottoman:{n:'オットマン(モーブ・ベルベット)',k:'mod',w:65,d:95,h:44,c:0x8a7f8d,back:0},
   couchR:{n:'カウチソファ(カウチ右)',k:'couch',w:243,d:185,h:72,c:0xbdb7af,side:1},
@@ -188,7 +191,7 @@ const CAT = {
 };
 const SAMPLE = () => [
   {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'rug', ...xy(1000, 1250), rot:0},
-  {k:'ottoman', ...xy(475, 2245), rot:0}, {k:'sofa2p', ...xy(1550, 2245), rot:0}, {k:'low', ...xy(1000, 1250), rot:0},
+  {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'low', ...xy(1000, 1250), rot:0},
   {k:'stool', ...xy(3700, 600), rot:90}, {k:'stool', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
   {k:'side', ...xy(3050, 1500), rot:-90}, {k:'marble', ...xy(2425, yN - 225), rot:0}, {k:'gchair', ...xy(2425, yN - 820), rot:180},
@@ -559,6 +562,29 @@ function build(it){
         P(Math.min(0.56, cw - 0.12), 0.26, 0.15, bx, 0.57, -d / 2 + 0.34, -0.18); // 腰当てクッション
       }
     }
+  } else if (def.k === 'sbase' || def.k === 'sback' || def.k === 'scorner'){
+    // モジュールソファ（ベース＋背クッション＋コーナー背クッション）：起毛したグレージュの生地
+    const fab = new THREE.MeshPhysicalMaterial({color:def.c, roughness:0.95, sheen:0.8, sheenRoughness:0.6, sheenColor:new THREE.Color(0xe4dace)});
+    const L = (def.lift || 0) / 100;
+    const P = (W, H, D, x, y, z, rx = 0, r = 0.06) => { const o = mesh(softBox(W, H, D, Math.min(r, H / 2.2, W / 2.2, D / 2.2)), fab, x, L + y, z); o.rotation.x = rx; g.add(o); };
+    if (def.k === 'sbase'){
+      // 低い黒い台座の上に、座面を2つ並べる（正面の縫い目が中央に入る）
+      B(w - 0.24, 0.03, d - 0.24, 0, 0.015, 0, dark);
+      for (const sx of [-1, 1]) P(w / 2 - 0.004, h - 0.025, d, sx * (w / 4), 0.025 + (h - 0.025) / 2, 0, 0, 0.07);
+    } else if (def.k === 'sback'){
+      // 床に置く薄い板＋うしろの支え＋手前に寄りかかるクッション（横から見るとくさび形）
+      P(w - 0.08, 0.04, d - 0.16, 0, 0.02, -0.04, 0, 0.015);
+      P(w - 0.06, h * 0.8, 0.08, 0, h * 0.38, -d / 2 + 0.13, -0.6, 0.03);
+      P(w, h + 0.02, 0.18, 0, 0.22, 0.03, -0.33, 0.08);
+    } else {
+      // L字に曲がった背クッション。外側の角は大きく丸める
+      const t = 0.3, bv = 0.05, o = w / 2 - bv, i = o - (t - 2 * bv), R = 0.28, ri = 0.04, sh = new THREE.Shape();
+      sh.moveTo(o, o); sh.lineTo(-o + R, o); sh.quadraticCurveTo(-o, o, -o, o - R);
+      sh.lineTo(-o, -o); sh.lineTo(-i, -o); sh.lineTo(-i, i - ri); sh.quadraticCurveTo(-i, i, -i + ri, i); sh.lineTo(o, i); sh.lineTo(o, o);
+      const geo = new THREE.ExtrudeGeometry(sh, {depth:h - 2 * bv, bevelEnabled:true, bevelSize:bv, bevelThickness:bv, bevelSegments:5, curveSegments:16});
+      geo.rotateX(-Math.PI / 2); geo.translate(0, bv, 0); geo.computeVertexNormals();
+      g.add(mesh(geo, fab, 0, L, 0));
+    }
   } else if (def.k === 'rug'){
     g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), m, 0, 0.006, 0, false));
   } else if (def.k === 'plant'){
@@ -656,6 +682,15 @@ try { if (!localStorage.getItem('room3d-2p')){
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-2p', '1');
 } } catch(e){}
+// 2Pソファ＋オットマンを、購入したモジュールソファ（W2000ベース＋コーナー背＋背クッション1）に置き換える（1回だけ）
+try { if (!localStorage.getItem('room3d-sbase')){
+  if (!items.some(i => i.k === 'sbase')){
+    items = items.filter(i => !['sofa2p', 'ottoman', 'couchR', 'couchL'].includes(i.k));
+    let id = Math.max(0, ...items.map(i => i.id));
+    for (const [k, x, y] of [['sbase', 1150, 2270], ['scorner', 585, 2285], ['sback', 1320, 2485]]) items.push({id:++id, k, w:CAT[k].w, d:CAT[k].d, h:CAT[k].h, rot:0, ...xy(x, y)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-sbase', '1');
+} } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e){} };
 const furnG = new THREE.Group(); scene.add(furnG);
 const objs = new Map();
@@ -672,7 +707,7 @@ function updateSel(){
   const it = cur(); if (!it) return;
   const geo = new THREE.EdgesGeometry(new THREE.BoxGeometry(it.w / 100 + 0.04, Math.max(it.h / 100, 0.02) + 0.02, it.d / 100 + 0.04));
   selBox = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({color:0xd9662b}));
-  selBox.position.set(it.x, Math.max(it.h / 100, 0.02) / 2, it.z); selBox.rotation.y = it.rot * Math.PI / 180;
+  selBox.position.set(it.x, (CAT[it.k].lift || 0) / 100 + Math.max(it.h / 100, 0.02) / 2, it.z); selBox.rotation.y = it.rot * Math.PI / 180;
   scene.add(selBox);
 }
 
