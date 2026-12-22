@@ -194,6 +194,7 @@ const CAT = {
   gchair:{n:'デスクチェア(メッシュ)',k:'gchair',w:67,d:67,h:130,c:0xdadad8},
   ldeskR:{n:'L字昇降デスク(右L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:1},
   ldeskL:{n:'L字昇降デスク(左L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:-1},
+  track:{n:'ダクトレール+スポット2灯(ブラック・150cm)',k:'track',w:150,d:12,h:28,c:0x1d1d1e,lift:217,ceil:true},
   ceil8:{n:'シーリングライト(ゴールド・8灯)',k:'ceil8',w:95,d:95,h:12,c:0xd6b26a,lift:233,ceil:true},
   rtable:{n:'丸テーブル(ガラス天板・引出し)',k:'rtable',w:70,d:70,h:45,c:0xf1ede4},
   vblind:{n:'縦型ブラインド(ダークブラウン)',k:'vblind',w:180,d:10,h:180,c:0x4b4541,lift:22,ceil:true},
@@ -209,7 +210,7 @@ const CAT = {
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const SAMPLE = () => [
-  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'art2', ...xy(NAN.x1 - 20, yN2 - 710), rot:-90}, {k:'art', ...xy(800, 2735), rot:0}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
+  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'art2', ...xy(NAN.x1 - 20, yN2 - 710), rot:-90}, {k:'art', ...xy(800, 2735), rot:0}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'track', ...xy((YOU.x0 + YOU.x1) / 2, ROW_S + YOU.d / 2), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'rtable', ...xy(1150, 1200), rot:180},
   {k:'eggG', ...xy(3700, 600), rot:90}, {k:'eggD', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
@@ -784,6 +785,23 @@ function build(it){
     B(2 * lx, 0.04, 0.05, 0, h - t - 0.035, zm, steel);                            // 横の梁
     B(0.04, 0.02, d - md + 0.2, sd * (w / 2 - rw / 2), h - t - 0.01, zb + md + (d - md) / 2 - 0.1, steel); // 出っ張りの支え
     B(0.14, 0.025, 0.05, -sd * 0.35, h - t - 0.02, zb + md - 0.03, steel);           // 昇降スイッチ
+  } else if (def.k === 'track'){
+    // 洋室の天井照明：黒いダクトレール(150cm)、真ん中の丸い引掛シーリング台座、左右に向きを変えられる円筒スポット2灯
+    const top = (def.lift + def.h) / 100, blk = new THREE.MeshStandardMaterial({color:def.c, roughness:0.45, metalness:0.3});
+    const glow = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffeed6, emissiveIntensity:2.0 * LIGHT.dim}); glow.userData.glow = 2.0;
+    const cyl = (r, hh, x, y, z, mt = blk) => { const m = mesh(new THREE.CylinderGeometry(r, r, hh, 28), mt, x, y, z); g.add(m); return m; };
+    cyl(0.07, 0.05, 0, top - 0.025, 0); cyl(0.004, 0.025, 0, top - 0.06, 0);
+    B(w, 0.025, 0.035, 0, top - 0.085, 0, blk);                                 // レール（天井から少し下げて吊る）
+    for (const sx of [-1, 1]) cyl(0.006, 0.07, sx * w * 0.3, top - 0.035, 0);  // レールの吊り具
+    for (const [sx, tilt] of [[-1, 0.7], [1, 0.55]]){
+      const x0 = sx * w * 0.24; cyl(0.008, 0.06, x0, top - 0.13, 0);
+      const head = new THREE.Group(); head.position.set(x0, top - 0.17, 0); head.rotation.z = sx * tilt; g.add(head);
+      const body = mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.075, 32), blk, 0, -0.04, 0); head.add(body);
+      const lens = mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.004, 32), glow, 0, -0.079, 0); head.add(lens);
+      const sp = new THREE.SpotLight(0xffe4c0, 1, 6, 0.55, 0.5, 1.4); sp.position.set(0, -0.08, 0); head.add(sp);
+      const tgt = new THREE.Object3D(); tgt.position.set(0, -1, 0); head.add(tgt); sp.target = tgt;
+      sp.userData.room = true; sp.userData.mult = 1.4; sp.intensity = roomLampPower() * 1.4;
+    }
   } else if (def.k === 'ceil8'){
     // 天井付けの照明：中央の丸い台座から、ゴールドの細い棒8本が風車のように広がる。棒の下面が光る
     const L = def.lift / 100, gold = new THREE.MeshStandardMaterial({color:def.c, roughness:0.35, metalness:0.45, emissive:0x3a2a10});
@@ -1145,7 +1163,7 @@ try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 // 初めて開いた人は最新のサンプル配置から始めるので、下の「1回だけの置き換え」は全部済んだことにする
 if (!Array.isArray(items)){
   items = SAMPLE();
-  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
+  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2', 'track']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
 }
 // カウチソファを、2Pソファ＋オットマンに置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-2p')){
@@ -1242,6 +1260,14 @@ try { if (!localStorage.getItem('room3d-art2')){
     items.push({id, k:'art2', w:50, d:4, h:70, rot:-90, ...xy(NAN.x1 - 20, yN2 - 710)});
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-art2', '1');
+} } catch(e){}
+// 洋室の天井の中央に、ダクトレールのスポットライトを付ける（1回だけ）
+try { if (!localStorage.getItem('room3d-track')){
+  if (!items.some(i => i.k === 'track')){
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.push({id, k:'track', w:150, d:12, h:28, rot:0, ...xy((YOU.x0 + YOU.x1) / 2, ROW_S + YOU.d / 2)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-track', '1');
 } } catch(e){}
 // ローテーブルをラグの中央(1150, 1200)に寄せる（1回だけ）
 try { if (!localStorage.getItem('room3d-lowc')){
