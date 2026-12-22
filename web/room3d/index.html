@@ -190,6 +190,7 @@ const CAT = {
   fridge:{n:'冷蔵庫',k:'box',w:60,d:66,h:170,c:0xdfe3e6},
   washer:{n:'洗濯機',k:'box',w:60,d:60,h:100,c:0xf2f2f2},
   rugwave:{n:'ラグ(グレー・ウェーブ柄)',k:'rug',w:190,d:133,h:1,c:0xffffff,tex:'wave'},
+  rugblk:{n:'ラグ(ブラック・シャギー)',k:'rug',w:260,d:140,h:1.5,c:0x1a1a1b,tex:'black'},
   rug:{n:'ラグ',k:'rug',w:200,d:140,h:1,c:0xc9b7a0},
   gchair:{n:'デスクチェア(メッシュ)',k:'gchair',w:67,d:67,h:130,c:0xdadad8},
   ldeskR:{n:'L字昇降デスク(右L)',k:'ldesk',w:130,d:80,h:72,c:0x1c1c1d,side:1},
@@ -210,7 +211,7 @@ const CAT = {
   plant:{n:'観葉植物',k:'plant',w:45,d:45,h:120,c:0x5f8a55},
 };
 const SAMPLE = () => [
-  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'art2', ...xy(NAN.x1 - 20, yN2 - 710), rot:-90}, {k:'art', ...xy(800, 2735), rot:0}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'track', ...xy((YOU.x0 + YOU.x1) / 2, ROW_S + YOU.d / 2), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
+  {k:'tvslat', ...xy(1800, 200), rot:180}, {k:'art2', ...xy(NAN.x1 - 20, yN2 - 710), rot:-90}, {k:'art', ...xy(800, 2735), rot:0}, {k:'mirror', ...xy(3120, 125), rot:180}, {k:'vblind', ...xy(70, 1355), rot:90}, {k:'ceil8', ...xy(1980, 1375), rot:0}, {k:'track', ...xy((YOU.x0 + YOU.x1) / 2, ROW_S + YOU.d / 2), rot:0}, {k:'rugblk', ...xy(1915, yN - 760), rot:0}, {k:'rugwave', ...xy(1150, 1200), rot:0},
   {k:'sbase', ...xy(1150, 2270), rot:0}, {k:'scorner', ...xy(585, 2285), rot:0}, {k:'sback', ...xy(1320, 2485), rot:0}, {k:'rtable', ...xy(1150, 1200), rot:180},
   {k:'eggG', ...xy(3700, 600), rot:90}, {k:'eggD', ...xy(3700, 1200), rot:90},
   {k:'bedD', ...xy(NAN.x1 - 1000, yN2 - 710), rot:-90}, {k:'monstera', ...xy(330, 330), rot:0}, {k:'lamp', ...xy(2450, 2550), rot:0},
@@ -910,8 +911,10 @@ function build(it){
     g.add(mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({map:def.tex === 'burst' ? burstTex() : artTex(), roughness:0.6, metalness:def.tex === 'burst' ? 0.25 : 0}), 0, L + h / 2, d / 2 - 0.001, false));
     g.userData.ceil = true; g.visible = ceilH > 2;
   } else if (def.k === 'rug'){
-    const rm = def.tex === 'wave' ? new THREE.MeshStandardMaterial({map:waveTex(), roughness:0.97}) : m;
-    g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), rm, 0, 0.006, 0, false));
+    const rm = def.tex === 'wave' ? new THREE.MeshStandardMaterial({map:waveTex(), roughness:0.97})
+             : def.tex === 'black' ? new THREE.MeshStandardMaterial({map:blackRugTex(), roughness:1}) : m;
+    if (def.tex === 'black') g.add(mesh(softBox(w, 0.015, d, 0.006), rm, 0, 0.0075, 0, false));   // 毛足があるので縁を少し丸める
+    else g.add(mesh(new THREE.BoxGeometry(w, 0.012, d), rm, 0, 0.006, 0, false));
   } else if (def.k === 'plant'){
     g.add(mesh(new THREE.CylinderGeometry(w * 0.3, w * 0.24, 0.32, 20), std(0xe8e2d8), 0, 0.16, 0));
     const leaf = mesh(new THREE.SphereGeometry(w / 2, 20, 14), m, 0, 0.32 + (h - 0.32) / 2, 0);
@@ -1031,6 +1034,19 @@ function burstTex(){
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return (burstCache = t);
+}
+// 黒のラグ：ほぼ黒のチャコールに、毛足の細かいムラと、ふちの1本の細いライン（同系色）
+let blackRugCache = null;
+function blackRugTex(){
+  if (blackRugCache) return blackRugCache;
+  const W = 1040, H = 560, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); let seed = 23;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = '#1b1b1c'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9000; i++){ const v = 18 + rnd() * 30 | 0; x.fillStyle = `rgba(${v},${v},${v + 1},.55)`; x.fillRect(rnd() * W, rnd() * H, 1.5, 1.5 + rnd() * 2); }
+  for (let i = 0; i < 60; i++){ const v = 30 + rnd() * 14 | 0; x.fillStyle = `rgba(${v},${v},${v},.12)`; x.beginPath(); x.ellipse(rnd() * W, rnd() * H, 30 + rnd() * 90, 20 + rnd() * 50, rnd() * 3, 0, 7); x.fill(); }
+  x.strokeStyle = 'rgba(70,70,72,.8)'; x.lineWidth = 3; x.strokeRect(26, 26, W - 52, H - 52);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (blackRugCache = t);
 }
 // タイルアートの絵（写真を見ながら、三角形と斜めの面を描いて似せる）。座標は幅1×高さ2
 let artCache = null;
@@ -1163,7 +1179,7 @@ try { items = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 // 初めて開いた人は最新のサンプル配置から始めるので、下の「1回だけの置き換え」は全部済んだことにする
 if (!Array.isArray(items)){
   items = SAMPLE();
-  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2', 'track']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
+  try { for (const f of ['2p', 'sbase', 'rugwave', 'lowc', 'counter', 'ldesk', 'ceil8', 'rtable', 'vblind', 'mirror', 'egg', 'fridge2', 'art', 'art2', 'track', 'rugblk']) localStorage.setItem('room3d-' + f, '1'); } catch(e){}
 }
 // カウチソファを、2Pソファ＋オットマンに置き換える（1回だけ）
 try { if (!localStorage.getItem('room3d-2p')){
@@ -1260,6 +1276,14 @@ try { if (!localStorage.getItem('room3d-art2')){
     items.push({id, k:'art2', w:50, d:4, h:70, rot:-90, ...xy(NAN.x1 - 20, yN2 - 710)});
   }
   localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-art2', '1');
+} } catch(e){}
+// 洋室のデスクと椅子の下に、黒のラグを敷く（1回だけ）。下に敷くので配列の先頭に入れる
+try { if (!localStorage.getItem('room3d-rugblk')){
+  if (!items.some(i => i.k === 'rugblk')){
+    const id = Math.max(0, ...items.map(i => i.id)) + 1;
+    items.unshift({id, k:'rugblk', w:260, d:140, h:1.5, rot:0, ...xy(1915, yN - 760)});
+  }
+  localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem('room3d-rugblk', '1');
 } } catch(e){}
 // 洋室の天井の中央に、ダクトレールのスポットライトを付ける（1回だけ）
 try { if (!localStorage.getItem('room3d-track')){
