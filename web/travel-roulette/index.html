@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>関西ぶらり旅ルーレット</title>
+<meta name="claude:search" content="大阪市中央区から約50km圏内の市を行き先にした旅のルーレット。ボタンで大きな輪を回すと、大阪・京都・奈良・兵庫・和歌山の市から1つが選ばれ、距離・名所・地図リンクが出る。距離や市ごとの絞り込み、行った市の記録ができる。黄色い福引き風のデザイン。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+/* ===== 色の設定: light-dark(昼の色, 夜の色) ===== */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffcf24,#3b0c14);--ink:light-dark(#2a1508,#ffeec2);
+--card:light-dark(#fffdf5,#22070c);--line:light-dark(#2a150833,#ffeec233);
+--go:#d7263d;
+--大阪:#d7263d;--京都:#6a3d9a;--奈良:#1d7a46;--兵庫:#0b63b0;--和歌山:#b04a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1,h2,#name,#go{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400}
+h1{font-size:clamp(26px,6.4vw,46px);line-height:1.1;margin:0}
+h2{font-size:24px;line-height:1.2;margin:0 0 12px}
+p{margin:0}
+header{text-align:center;padding:22px 16px 12px}
+button,input,a{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* ===== ルーレット本体: 大きな輪の上半分だけを見せる ===== */
+.stage{--d:clamp(760px,92vw,1040px);position:relative;height:calc(var(--d)*.145 + 420px);overflow:hidden}
+#wheel{position:absolute;top:22px;left:50%;width:var(--d);height:var(--d);margin-left:calc(var(--d)/-2);will-change:transform}
+#wheel text{fill:#fff;font-weight:700;font-size:22px;text-anchor:middle}
+.pin{position:absolute;overflow:visible;top:2px;left:50%;margin-left:-20px;width:40px;height:46px;z-index:2}
+.disc{position:absolute;z-index:1;top:calc(22px + var(--d)*.145);left:50%;width:calc(var(--d)*.71);height:calc(var(--d)*.71);transform:translateX(-50%);border-radius:50%;background:var(--card)}
+.panel{position:absolute;z-index:2;top:calc(22px + var(--d)*.145 + 34px);left:0;right:0;margin:auto;width:min(340px,100% - 32px);text-align:center;display:grid;justify-items:center;gap:4px}
+#pref{min-height:26px;font-weight:700}
+#name{font-size:46px;line-height:1.15;min-height:53px;white-space:nowrap}
+#info{min-height:78px;line-height:1.6}
+#go{width:210px;min-height:64px;border:0;border-radius:32px;background:var(--go);color:#fff;font-size:24px;box-shadow:0 6px 0 #8d1224}
+#go:active{transform:translateY(4px);box-shadow:0 2px 0 #8d1224}
+#go:disabled{opacity:.5;cursor:default}
+.acts{display:flex;gap:4px 18px;justify-content:center;flex-wrap:wrap;margin-top:10px;visibility:hidden}
+.acts.on{visibility:visible}
+.acts a,.acts button,.txt{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+
+/* ===== 下の段: 地図・絞り込み・記録 ===== */
+main{background:var(--card);padding:36px 16px 56px}
+.in{max-width:1160px;margin:auto;display:grid;gap:36px 48px}
+@media(min-width:900px){.in{grid-template-columns:minmax(0,420px) minmax(0,1fr)}}
+#map{width:100%;display:block}#map text{font-size:15px;font-weight:700;fill:var(--ink)}
+label{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;font-weight:700}
+input[type=range]{flex:1 1 180px;height:44px;accent-color:var(--go)}
+.grp{border-top:1px solid var(--line);padding:12px 0}
+.grp>div:first-child{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap}
+.grp b{flex:1}.grp b i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;background:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 13px;border-radius:22px;border:2px solid var(--c);background:var(--c);color:#fff;font-weight:700}
+.chips button[aria-pressed=false]{background:none;color:var(--ink);text-decoration:line-through}
+.chips button:disabled{border:2px dashed var(--line);background:none;color:var(--ink);opacity:.65;cursor:default;text-decoration:none}
+#log{list-style:none;padding:0;margin:0}#log li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line)}
+small{font-size:13px;display:block;line-height:1.6}
+</style></head><body>
+<header><h1>関西ぶらり旅ルーレット</h1><p id="count"></p></header>
+
+<section class="stage" aria-label="ルーレット">
+  <svg id="wheel" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
+  <svg class="pin" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 45 3 16A18 15 0 1 1 37 16Z" fill="#2a1508" stroke="#fff" stroke-width="3"/><circle cx="20" cy="15" r="5" fill="#fff"/></svg>
+  <div class="disc"></div>
+  <div class="panel">
+    <p id="pref">次の旅先は</p>
+    <div id="name">どこ？</div>
+    <p id="info">ボタンを押すと輪が回ります。</p>
+    <button id="go">回す</button>
+    <div class="acts" id="acts"><a id="route" target="_blank" rel="noopener">行き方</a><a id="see" target="_blank" rel="noopener">観光を検索</a><button id="done">行った市に記録</button></div>
+    <span id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
+  </div>
+</section>
+
+<main><div class="in">
+  <div>
+    <h2>行き先の地図</h2>
+    <svg id="map" viewBox="0 0 420 420" role="img" aria-label="大阪市中央区を中心にした各市の位置"></svg>
+    <h2 style="margin-top:32px">行った市</h2>
+    <p id="none">まだ記録がありません。記録した市は輪から外れます。</p>
+    <ul id="log"></ul>
+  </div>
+  <div>
+    <h2>輪に入れる市</h2>
+    <label for="km">中央区から<span id="kmv"></span><input id="km" type="range" min="10" max="60" step="5"></label>
+    <p style="margin-bottom:12px">市の名前を押すと、輪から外したり戻したりできます。</p>
+    <div id="groups"></div>
+    <small>距離は大阪市中央区役所から各市役所までの直線距離です。市役所の位置は<a href="https://github.com/code4fukui/localgovjp">localgovjp</a>のデータを使っています。</small>
+  </div>
+</div></main>
+
+<script>
+{
+// ===== 1. データ: [府県, 市, よみ, 距離km, 緯度, 経度, 名所] =====
+const CITIES=[
+["大阪","守口市","もりぐちし",7.7,34.7358,135.5617,"淀川河川公園"],
+["大阪","東大阪市","ひがしおおさかし",8.3,34.6794,135.6008,"花園ラグビー場、石切神社"],
+["大阪","吹田市","すいたし",8.7,34.7594,135.5169,"万博記念公園、太陽の塔"],
+["大阪","門真市","かどまし",9.6,34.7392,135.5869,"弁天池公園"],
+["大阪","八尾市","やおし",10.3,34.6269,135.6008,"高安山、久宝寺緑地"],
+["大阪","大東市","だいとうし",10.9,34.7119,135.6233,"野崎観音、飯盛山"],
+["兵庫","尼崎市","あまがさきし",11.1,34.7333,135.4064,"尼崎城、寺町"],
+["大阪","豊中市","とよなかし",11.7,34.7814,135.47,"服部緑地、日本民家集落博物館"],
+["大阪","摂津市","せっつし",11.7,34.7772,135.5622,"新幹線公園"],
+["大阪","松原市","まつばらし",12.1,34.5781,135.5517,"布忍神社"],
+["大阪","堺市","さかいし",12.2,34.5733,135.4831,"大仙古墳(仁徳天皇陵)、さかい利晶の杜"],
+["大阪","四條畷市","しじょうなわてし",13.5,34.74,135.6394,"四條畷神社、飯盛山"],
+["大阪","藤井寺市","ふじいでらし",14.3,34.5747,135.5975,"葛井寺、道明寺天満宮"],
+["大阪","寝屋川市","ねやがわし",14.4,34.7661,135.6281,"成田山大阪別院"],
+["兵庫","伊丹市","いたみし",15.2,34.7842,135.4008,"昆陽池公園、伊丹スカイパーク"],
+["大阪","柏原市","かしわらし",15.7,34.5792,135.6286,"ぶどう畑、高井田横穴公園"],
+["大阪","茨木市","いばらきし",16.0,34.8164,135.5686,"茨木神社、川端康成文学館"],
+["大阪","羽曳野市","はびきのし",16.3,34.5578,135.6061,"誉田八幡宮、応神天皇陵古墳"],
+["大阪","箕面市","みのおし",16.6,34.8269,135.4706,"箕面大滝、勝尾寺"],
+["兵庫","西宮市","にしのみやし",16.6,34.7378,135.3419,"西宮神社、甲子園球場"],
+["大阪","池田市","いけだし",17.3,34.8217,135.4286,"カップヌードルミュージアム、五月山公園"],
+["奈良","生駒市","いこまし",17.5,34.6919,135.7006,"宝山寺、生駒山上遊園地"],
+["兵庫","川西市","かわにしし",18.6,34.83,135.4172,"多田神社"],
+["大阪","高石市","たかいしし",18.9,34.5206,135.4422,"浜寺公園"],
+["兵庫","宝塚市","たからづかし",19.0,34.8,135.3603,"宝塚大劇場、手塚治虫記念館"],
+["兵庫","芦屋市","あしやし",19.4,34.7269,135.3044,"ヨドコウ迎賓館、芦屋川"],
+["大阪","枚方市","ひらかたし",19.6,34.8144,135.6508,"ひらかたパーク、枚方宿"],
+["大阪","交野市","かたのし",19.6,34.7881,135.68,"星のブランコ、磐船神社"],
+["大阪","大阪狭山市","おおさかさやまし",20.2,34.5036,135.5556,"狭山池"],
+["大阪","高槻市","たかつきし",20.8,34.8461,135.6172,"摂津峡、今城塚古墳"],
+["大阪","泉大津市","いずみおおつし",21.7,34.5044,135.4103,"泉大津市立織編館"],
+["大阪","富田林市","とんだばやしし",21.8,34.4992,135.5972,"寺内町の古い町並み"],
+["大阪","和泉市","いずみし",23.3,34.4836,135.4236,"弥生文化博物館、久保惣記念美術館"],
+["奈良","香芝市","かしばし",23.3,34.5414,135.6992,"どんづる峯"],
+["奈良","大和郡山市","やまとこおりやまし",25.2,34.6494,135.7828,"郡山城跡、金魚の町並み"],
+["大阪","河内長野市","かわちながのし",25.3,34.4583,135.5642,"観心寺、金剛寺"],
+["奈良","奈良市","ならし",27.0,34.685,135.8047,"東大寺、奈良公園"],
+["大阪","岸和田市","きしわだし",27.6,34.4603,135.3711,"岸和田城、だんじり会館"],
+["奈良","大和高田市","やまとたかだし",27.8,34.515,135.7364,"高田千本桜"],
+["京都","京田辺市","きょうたなべし",27.9,34.8144,135.7678,"一休寺"],
+["京都","八幡市","やわたし",28.2,34.8756,135.7078,"石清水八幡宮、流れ橋"],
+["兵庫","神戸市","こうべし",28.7,34.69,135.1956,"北野異人館街、有馬温泉"],
+["京都","木津川市","きづがわし",29.1,34.7369,135.8208,"浄瑠璃寺、岩船寺"],
+["奈良","葛城市","かつらぎし",29.2,34.4892,135.7267,"當麻寺"],
+["大阪","貝塚市","かいづかし",30.4,34.4378,135.3586,"水間寺、二色の浜"],
+["京都","城陽市","じょうようし",31.2,34.8531,135.78,"水度神社"],
+["奈良","天理市","てんりし",31.4,34.5967,135.8372,"石上神宮、山の辺の道"],
+["京都","長岡京市","ながおかきょうし",32.1,34.9267,135.6956,"長岡天満宮、光明寺"],
+["奈良","御所市","ごせし",32.1,34.4633,135.7403,"葛城山、御所まち"],
+["奈良","橿原市","かしはらし",32.2,34.5092,135.7925,"橿原神宮、今井町"],
+["京都","向日市","むこうし",34.4,34.9486,135.6983,"竹の径、向日神社"],
+["京都","宇治市","うじし",34.8,34.8844,135.7997,"平等院、宇治上神社"],
+["大阪","泉佐野市","いずみさのし",34.8,34.4067,135.3275,"犬鳴山、りんくうタウン"],
+["兵庫","三田市","さんだし",34.8,34.8894,135.2253,"有馬富士公園"],
+["奈良","桜井市","さくらいし",35.5,34.5186,135.8433,"長谷寺、大神神社"],
+["京都","亀岡市","かめおかし",37.4,35.0136,135.5739,"保津川下り、トロッコ列車"],
+["奈良","五條市","ごじょうし",39.9,34.3564,135.6956,"五條新町、賀名生梅林"],
+["大阪","泉南市","せんなんし",41.2,34.3658,135.2736,"泉南りんくう公園"],
+["和歌山","橋本市","はしもとし",41.7,34.3147,135.6053,"高野街道の町並み、隅田八幡神社"],
+["大阪","阪南市","はんなんし",43.5,34.3594,135.2397,"山中渓の桜"],
+["京都","京都市","きょうとし",43.7,35.0117,135.7683,"清水寺、嵐山"],
+["奈良","宇陀市","うだし",44.0,34.5278,135.9525,"室生寺、又兵衛桜"],
+["兵庫","明石市","あかしし",47.0,34.6431,134.9975,"魚の棚商店街、明石城跡"],
+["京都","南丹市","なんたんし",47.5,35.1072,135.47,"美山かやぶきの里"],
+["和歌山","紀の川市","きのかわし",47.7,34.2697,135.3625,"粉河寺、青洲の里"],
+["兵庫","三木市","みきし",49.2,34.7967,134.99,"三木城跡、道の駅みき"],
+["和歌山","岩出市","いわでし",50.6,34.2564,135.3111,"根来寺"],
+["兵庫","丹波篠山市","たんばささやまし",51.3,35.0758,135.2192,"篠山城跡、河原町妻入商家群"],
+["和歌山","和歌山市","わかやまし",59.0,34.2306,135.1708,"和歌山城、和歌の浦"]
+].map(([pref,name,kana,km,lat,lng,spot])=>({pref,name,kana,km,lat,lng,spot}));
+const PREFS=['大阪','京都','奈良','兵庫','和歌山'];
+const $=id=>document.getElementById(id);
+
+// ===== 2. 状態: 今の設定。ブラウザに保存して次回も使う =====
+const KEY='travel-roulette';
+let st={km:50,off:[],been:[]};
+try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const active=()=>CITIES.filter(c=>c.km<=st.km&&!st.off.includes(c.name)&&!st.been.includes(c.name));
+
+let slots=[],rot=0,spinning=false,hit=null;
+
+// ===== 3. 輪を描く =====
+function drawWheel(){
+  const list=active();
+  // 府県の色が偏らないように混ぜて並べる
+  const mixed=PREFS.flatMap(p=>{const a=list.filter(c=>c.pref===p);return a.map((c,i)=>[(i+.5)/a.length,c])})
+    .sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  // 市が少ないときは同じ並びを繰り返す(全市同じ回数なので公平)
+  slots=[];if(mixed.length)do slots.push(...mixed);while(slots.length<24);
+  const n=slots.length,h=Math.PI/n,R=496;
+  const x=(R*Math.sin(h)).toFixed(2),y=(-R*Math.cos(h)).toFixed(2);
+  $('wheel').innerHTML='<circle r="499" fill="#fff"/>'+slots.map((c,i)=>
+    `<g transform="rotate(${i*360/n})"><path d="M0 0L-${x} ${y}A${R} ${R} 0 0 1 ${x} ${y}Z" fill="var(--${c.pref})" stroke="#fff" stroke-width="1.5"/>`+
+    `<text>${[...c.name].map((ch,k)=>`<tspan x="0" y="${-460+k*23}">${ch}</tspan>`).join('')}</text></g>`).join('');
+}
+const turn=()=>$('wheel').style.transform=`rotate(${rot}deg)`;
+
+// ===== 4. 結果を表示する =====
+function show(c,final){
+  $('pref').textContent=c.pref+(c.pref==='大阪'||c.pref==='京都'?'府':'県');
+  $('name').textContent=c.name;
+  $('info').textContent=final?`${c.kana}・直線で約${Math.round(c.km)}km\n名所: ${c.spot}`:'';
+  $('info').style.whiteSpace='pre-line';
+  $('acts').classList.toggle('on',final);
+  if(!final)return;
+  const full=$('pref').textContent+c.name,q=encodeURIComponent;
+  $('route').href=`https://www.google.com/maps/dir/?api=1&origin=${q('大阪市中央区')}&destination=${q(full)}`;
+  $('see').href=`https://www.google.com/search?q=${q(full+' 観光')}`;
+  $('live').textContent=`${full}に決まりました`;
+}
+function clear(msg){
+  hit=null;$('pref').textContent='次の旅先は';$('name').textContent='どこ？';
+  $('info').textContent=msg;$('acts').classList.remove('on');
+}
+
+// ===== 5. 回す: 先に抽選し、当たりが針の下に来る角度まで回す =====
+function spin(){
+  if(spinning||!slots.length)return;
+  const n=slots.length,seg=360/n,i=Math.floor(Math.random()*n);
+  const from=((rot%360)+360)%360;
+  const target=360-i*seg+(Math.random()-.5)*seg*.7;      // 当たりの角度(少しずらす)
+  const to=target+360*(target<from?5:4);
+  const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:5200,t0=performance.now();
+  spinning=true;lock();$('acts').classList.remove('on');
+  const step=now=>{
+    const t=ms?Math.min(1,Math.max(0,(now-t0)/ms)):1;
+    rot=from+(to-from)*(1-(1-t)**4);turn();               // だんだん遅くなる動き
+    if(t<1){show(slots[((Math.round(-rot/seg)%n)+n)%n],false);requestAnimationFrame(step);return}
+    spinning=false;hit=slots[i];show(hit,true);lock();drawMap();$('go').textContent='もう一回';
+  };
+  requestAnimationFrame(step);
+}
+// 回っている間は設定を変えられないようにする
+function lock(){
+  $('go').disabled=spinning||!slots.length;$('km').disabled=spinning;
+  document.querySelector('main').inert=spinning;
+}
+
+// ===== 6. 地図: 緯度経度を点の位置に変換する =====
+function drawMap(){
+  const S=3.3,C=210,on=new Set(active());
+  const px=c=>[C+(c.lng-135.5097)*91.5*S,C-(c.lat-34.6811)*111*S];
+  let s=[20,40,60].map(r=>`<circle cx="${C}" cy="${C}" r="${r*S}" fill="none" stroke="var(--line)"/><text x="${C-r*S*.9}" y="${C+r*S*.43+5}" text-anchor="middle" style="font-size:13px;paint-order:stroke;stroke:var(--card);stroke-width:6px">${r}km</text>`).join('');
+  s+=CITIES.map(c=>{const[x,y]=px(c);return`<circle cx="${x}" cy="${y}" r="6" fill="${on.has(c)?`var(--${c.pref})`:'none'}" stroke="var(--${c.pref})" stroke-width="1.5"><title>${c.name}</title></circle>`}).join('');
+  s+=`<path d="M${C-7} ${C}h14M${C} ${C-7}v14" stroke="var(--ink)" stroke-width="4"/>`;
+  if(hit){const[x,y]=px(hit),l=x>C;
+    s+=`<path d="M${C} ${C}L${x} ${y}" stroke="var(--ink)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="11" fill="var(--${hit.pref})" stroke="var(--ink)" stroke-width="3"/>`+
+    `<text x="${x+(l?-18:18)}" y="${y+(y<C?-16:26)}" text-anchor="${l?'end':'start'}" style="font-size:20px;paint-order:stroke;stroke:var(--card);stroke-width:6px">${hit.name}</text>`}
+  else s+=`<text x="${C}" y="${C+27}" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:5px">大阪市中央区</text>`;
+  $('map').innerHTML=s;
+}
+
+// ===== 7. 絞り込みと記録を描く =====
+function draw(){
+  drawWheel();drawMap();lock();
+  $('count').textContent=active().length?`大阪市中央区から約${st.km}km、${active().length}市のどこかへ`:'市が入っていません。下で市を選んでください。';
+  $('km').value=st.km;$('kmv').textContent=`${st.km}kmまで`;
+  $('groups').innerHTML=PREFS.map(p=>{
+    const all=CITIES.filter(c=>c.pref===p);
+    return`<div class="grp" style="--c:var(--${p})"><div><b><i></i>${p} ${all.filter(c=>active().includes(c)).length}市</b>`+
+    `<button class="txt" id="all-${p}" data-all="${p}">全部入れる</button><button class="txt" id="no-${p}" data-no="${p}">全部外す</button></div><div class="chips">`+
+    all.map(c=>{const far=c.km>st.km,been=st.been.includes(c.name);
+      return`<button id="c-${c.name}" data-c="${c.name}" aria-pressed="${!far&&!been&&!st.off.includes(c.name)}" ${far||been?'disabled':''}>${c.name}${been?'(済)':far?`(${Math.round(c.km)}km)`:''}</button>`}).join('')+'</div></div>'}).join('');
+  $('none').hidden=!!st.been.length;
+  $('log').innerHTML=CITIES.filter(c=>st.been.includes(c.name)).map(c=>`<li><span>${c.name}</span><button class="txt" id="b-${c.name}" data-back="${c.name}">輪に戻す</button></li>`).join('');
+}
+function change(){const f=document.activeElement?.id;save();rot=0;turn();clear('ボタンを押すと輪が回ります。');draw();if(f)$(f)?.focus()}
+
+// ===== 8. 操作とつなぐ =====
+$('go').onclick=spin;
+$('done').onclick=()=>{if(!hit)return;const n=hit.name;st.been.push(n);change();$('info').textContent=`${n}を記録しました。`;$('go').focus()};
+$('km').oninput=e=>{st.km=+e.target.value;change()};
+document.querySelector('main').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const{c,all,no,back}=b.dataset,names=p=>CITIES.filter(x=>x.pref===p).map(x=>x.name);
+  if(c)st.off=st.off.includes(c)?st.off.filter(x=>x!==c):[...st.off,c];
+  if(all)st.off=st.off.filter(x=>!names(all).includes(x));
+  if(no)st.off=[...new Set([...st.off,...names(no)])];
+  if(back)st.been=st.been.filter(x=>x!==back);
+  change();
+};
+draw();
+}
+</script></body></html>
